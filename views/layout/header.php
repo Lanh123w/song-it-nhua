@@ -61,8 +61,8 @@ function csrf(): string
             <a <?= in_array($currentAction, ['list', 'detail'], true) ? 'class="active" aria-current="page"' : '' ?> href="index.php">Sản phẩm</a>
             <a <?= $currentAction === 'cups' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=cups">Mượn cốc</a>
             <a href="index.php#about">Về chúng mình</a>
-            <a href="index.php?action=api-demo">API</a>
             <?php if (SessionHelper::isAdmin()): ?>
+                <a href="index.php?action=api-demo">API</a>
                 <a <?= $currentAction === 'orders' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=orders">Đơn hàng</a>
                 <a <?= in_array($currentAction, ['create', 'edit', 'categories'], true) ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=categories">Quản lý</a>
             <?php endif; ?>

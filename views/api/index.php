@@ -1,4 +1,14 @@
-<?php require __DIR__ . '/../layout/header.php'; ?>
+<?php
+if (!class_exists(SessionHelper::class) || !SessionHelper::isAdmin()) {
+    http_response_code(403);
+    if (class_exists(SessionHelper::class)) {
+        $pageTitle = 'Không có quyền truy cập';
+        require __DIR__ . '/../errors/403.php';
+    }
+    exit;
+}
+require __DIR__ . '/../layout/header.php';
+?>
 <section class="container py-4">
     <h1>Thử REST API sản phẩm</h1>
     <p>Gửi yêu cầu và xem mã trạng thái cùng dữ liệu JSON trả về. POST, PUT và DELETE yêu cầu đăng nhập admin và token CSRF.</p>

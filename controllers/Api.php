@@ -22,6 +22,10 @@ class Api
 
     public function handle(): void
     {
+        if (!SessionHelper::isAdmin()) {
+            $this->respond(403, ['error' => 'Chỉ quản trị viên được truy cập API.']);
+            return;
+        }
         $method = $_SERVER['REQUEST_METHOD'];
         if (!in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true)) {
             header('Allow: GET, POST, PUT, DELETE');
@@ -35,10 +39,6 @@ class Api
             return;
         }
         if ($method !== 'GET') {
-            if (!SessionHelper::isAdmin()) {
-                $this->respond(403, ['error' => 'Chỉ quản trị viên được thay đổi sản phẩm.']);
-                return;
-            }
             $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
             if (!is_string($token) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
                 $this->respond(403, ['error' => 'Token CSRF không hợp lệ. Hãy tải lại trang.']);
