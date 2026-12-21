@@ -1,0 +1,49 @@
+.announcement { min-height: 36px; height: auto; padding-top: 9px; padding-bottom: 9px; gap: 16px; }
+.site-header { gap: 20px; min-height: 96px; height: auto; }
+.site-header > .brand { flex: 0 0 auto; }
+.site-header .brand-logo { width: 205px; }
+.main-nav { align-items: center; gap: 23px; font-size: 12px; }
+.main-nav a { white-space: nowrap; padding: 38px 0; transition: color .2s ease; }
+.main-nav a:after { content: ''; position: absolute; bottom: 25px; left: 0; right: 0; height: 2px; background: #087f73; transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
+.main-nav a:hover:after, .main-nav a:focus-visible:after, .main-nav a.active:after { transform: scaleX(1); }
+.site-header .cart-link { flex: 0 0 auto; text-decoration: none; }
+.account-links { justify-content: flex-end; flex-wrap: wrap; gap: 7px 12px; white-space: normal; }
+.account-greeting { max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-links a, .account-links button { text-decoration: none; transition: color .2s ease; }
+.account-links a:hover, .account-links button:hover { color: #b16f4f; }
+.site-footer { margin-top: 48px; border-top: 1px solid #dbe7dc; }
+.footer-content { display: grid; grid-template-columns: minmax(230px, 1.5fr) repeat(2, minmax(120px, .7fr)) minmax(190px, 1fr); gap: 36px; padding: 48px 0 42px; }
+.footer-brand .brand-logo { width: 235px; }
+.footer-about p, .footer-message p { margin: 17px 0 0; max-width: 300px; color: #718078; font-size: 13px; line-height: 1.8; }
+.footer-column { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.footer-column h2 { margin: 8px 0 6px; color: #17483b; font-size: 13px; font-weight: 700; }
+.footer-column a { color: #718078; font-size: 13px; text-decoration: none; transition: color .2s ease, transform .2s ease; }
+.footer-column a:hover { color: #087f73; transform: translateX(3px); }
+.footer-message p { margin: 0; }
+.footer-message a { color: #087f73; font-weight: 700; }
+.footer-bottom { min-height: 60px; height: auto; gap: 12px; padding: 18px 0; color: #78877f; font-size: 11px; }
+.site-header a:focus-visible, .site-footer a:focus-visible, .account-links button:focus-visible { outline: 2px solid #087f73; outline-offset: 4px; border-radius: 3px; }
+@media (max-width: 1100px) {
+    .site-header { gap: 12px; }
+    .site-header .brand-logo { width: 175px; }
+    .main-nav { gap: 15px; }
+    .footer-content { grid-template-columns: 1.3fr 1fr 1fr; }
+    .footer-message { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+    .announcement { justify-content: center; text-align: center; }
+    .announcement span + span { display: none; }
+    .site-header { min-height: 0; gap: 10px 12px; }
+    .site-header > .brand .brand-logo { width: 185px; }
+    .site-header > .account-links { justify-content: flex-start; }
+    .main-nav { gap: 22px; }
+    .main-nav a { padding: 12px 0 15px; }
+    .main-nav a:after, .main-nav .active:after { bottom: 5px; }
+    .footer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding: 36px 0; }
+    .footer-about, .footer-message { grid-column: 1 / -1; }
+    .footer-bottom { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .main-nav a, .main-nav a:after, .account-links a, .account-links button, .footer-column a { transition: none; }
+    .footer-column a:hover { transform: none; }
+}

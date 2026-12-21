@@ -1,0 +1,39 @@
+.account-links {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:var(--muted);
+    font-size:10px;
+    white-space:nowrap
+}
+.account-links a,.account-links button {
+    color:var(--teal-deep);
+    font-weight:700
+}
+.account-links form {
+    margin:0
+}
+.account-links button {
+    padding:0;
+    border:0;
+    background:transparent
+}
+.auth-switch {
+    margin:8px 0 0;
+    text-align:center;
+    color:var(--muted);
+    font-size:11px
+}
+.auth-switch a {
+    color:var(--teal-deep);
+    font-weight:700
+}
+@media(max-width:760px) {
+    .account-links {
+        gap:8px;
+        font-size:9px
+    }
+    .account-links>span {
+        display:none
+    }
+}
