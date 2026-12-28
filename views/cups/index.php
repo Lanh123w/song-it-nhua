@@ -35,7 +35,7 @@ function cupQr(string $value): void { ?>
         <?php if (!$active): ?>
             <small>ĐIỂM NHẬN ĐÃ CHỌN</small>
             <h2><?= e(Cup::PLACES[$place]) ?></h2>
-            <p>Tạo mã tại quầy, đưa mã cho nhân viên rồi nhận cốc sạch. Mã mượn không giữ chỗ.</p>
+            <p>Tạo mã tại quầy, cung cấp họ tên, MSSV và số điện thoại cho nhân viên khi nhận cốc. Mã mượn không giữ chỗ.</p>
             <?php if (!$id): ?>
                 <a class="cup-btn" href="<?= e($url) ?>&signin=1">Đăng nhập để mượn</a>
             <?php else: ?>
@@ -70,6 +70,7 @@ function cupQr(string $value): void { ?>
     <?php foreach ($loans as $l): ?>
         <div class="cup-row"><b><?= e($l['cup'] ?: 'Chờ giao') ?></b>
             <span><?= e($l['requested']) ?> · <?= e(Cup::PLACES[$l['origin']]) ?></span>
+            <?php if ($l['issued']): ?><span><?= e($l['borrower_name'] ?: 'Chưa ghi tên') ?> · MSSV <?= e($l['student_id'] ?: '—') ?> · <?= e($l['borrower_phone'] ?: '—') ?></span><?php endif ?>
             <span><?= $l['returned']?'Trả tại '.e(Cup::PLACES[$l['destination']]).' · '.e($l['returned']).' · +1 điểm':($l['issued']?'Đang mượn':'Đã tạo mã') ?></span>
         </div>
     <?php endforeach ?></article>

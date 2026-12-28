@@ -24,7 +24,17 @@ final class CupController
                 exit('Phiên không hợp lệ. Vui lòng tải lại trang.');
             }
             try {
-                $message = $this->model->submit($id,$field('op'),$place,strtoupper($field('token')),strtoupper($field('cup')),(int)$field('version'));
+                $message = $this->model->submit(
+                    $id,
+                    $field('op'),
+                    $place,
+                    strtoupper($field('token')),
+                    strtoupper($field('cup')),
+                    (int)$field('version'),
+                    $field('borrower_name'),
+                    $field('student_id'),
+                    $field('borrower_phone')
+                );
                 $_SESSION['flash'] = ['type'=>'success','text'=>$message];
             } catch (DomainException $e) {
                 $_SESSION['flash'] = ['type'=>'error','text'=>$e->getMessage()];
@@ -39,6 +49,7 @@ final class CupController
         $available = [1=>0,2=>0];
         foreach ($stock as $item) if ($item['state']==='clean') $available[$item['station']]++;
         $loans = $id ? $this->model->loans($id,$admin) : [];
+        $loanHistory = $admin ? $this->model->loanHistory() : [];
         $active = isset($loans[0]) && !$loans[0]['returned'] ? $loans[0] : null;
         $total = $id && !$admin ? $this->model->total($id) : 0;
         $rewards = $id && !$admin ? $this->model->rewards($id) : [];

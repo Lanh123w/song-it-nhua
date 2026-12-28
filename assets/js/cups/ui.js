@@ -12,13 +12,19 @@
     });
     const form = document.querySelector('#station-form');
     if (!form) return;
-    const {op, cup, token} = form.elements;
+    const {op, cup, token, borrower_name: borrowerName, student_id: studentId, borrower_phone: borrowerPhone} = form.elements;
+    const borrowerFields = form.querySelector('#borrower-fields');
     const video = form.querySelector('video');
     const scan = form.querySelector('#scan');
     const status = form.querySelector('#scan-status');
     function update() {
         cup.value = '';
         cup.disabled = document.querySelector('#pick-cup').hidden = op.value === 'redeem';
+        const collectingBorrower = op.value === 'issue';
+        borrowerFields.hidden = !collectingBorrower;
+        borrowerName.required = collectingBorrower;
+        studentId.required = collectingBorrower;
+        borrowerPhone.required = collectingBorrower;
         for (const item of cup.options) {
             if (item.value) item.disabled = item.hidden = item.dataset.kind !== op.value;
         }

@@ -11,6 +11,12 @@
         <label>Mã của sinh viên<input name="token" maxlength="12" pattern="[a-fA-F0-9]{12}" required autocomplete="off" placeholder="Quét QR hoặc nhập 12 ký tự"></label>
         <button type="button" class="plain" id="scan">Quét mã QR</button>
         <video muted playsinline hidden></video><p role="status" id="scan-status"></p>
+        <fieldset id="borrower-fields">
+            <legend>Thông tin người mượn</legend>
+            <label>Họ tên<input name="borrower_name" maxlength="120" autocomplete="name" required></label>
+            <label>MSSV<input name="student_id" maxlength="40" autocomplete="off" required></label>
+            <label>Số điện thoại<input name="borrower_phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" minlength="10" maxlength="10" required placeholder="10 chữ số"></label>
+        </fieldset>
         <label id="pick-cup">Mã in trên cốc<select name="cup" required>
             <option value="">Chọn cốc</option>
             <?php foreach ($stock as $item): if ($item['state']==='out' || ($item['state']==='clean' && $item['station']==$place)): ?>
@@ -34,5 +40,15 @@
 </form>
 <?php endif; endforeach ?></article>
 <article><h2>Đang cho mượn · <?= count($loans) ?> cốc</h2>
-<?php foreach ($loans as $l): ?><div class="cup-row"><b><?= e($l['cup']) ?></b><span><?= e(Cup::PLACES[$l['origin']]) ?></span><?= e($l['issued']) ?></div><?php endforeach ?>
+<?php foreach ($loans as $l): ?><div class="cup-row"><b><?= e($l['cup']) ?></b><span><?= e($l['borrower_name'] ?: 'Chưa có tên') ?> · MSSV <?= e($l['student_id'] ?: '—') ?> · <?= e($l['borrower_phone'] ?: '—') ?></span><span><?= e(Cup::PLACES[$l['origin']]) ?> · <?= e($l['issued']) ?></span></div><?php endforeach ?>
+</article>
+<article><h2>Lịch sử mượn gần đây</h2>
+<?php if (!$loanHistory): ?><p>Chưa có lượt mượn nào.</p><?php endif ?>
+<?php foreach ($loanHistory as $l): ?>
+    <div class="cup-row">
+        <b><?= e($l['cup'] ?: 'Chờ giao') ?></b>
+        <span><?= e($l['borrower_name'] ?: 'Chưa ghi tên') ?> · MSSV <?= e($l['student_id'] ?: '—') ?> · <?= e($l['borrower_phone'] ?: '—') ?></span>
+        <span><?= e(Cup::PLACES[$l['origin']]) ?> · <?= e($l['requested']) ?> · <?= $l['returned'] ? 'Đã trả '.e($l['returned']) : ($l['issued'] ? 'Đang mượn' : 'Đang chờ nhận') ?></span>
+    </div>
+<?php endforeach ?>
 </article>

@@ -25,6 +25,14 @@ final class Cup
             : $this->query('SELECT * FROM eco_loans WHERE member=? ORDER BY id DESC LIMIT 20', [$user])->fetchAll();
     }
 
+    public function loanHistory(int $limit = 50): array
+    {
+        $limit = max(1, min($limit, 100));
+        return $this->query(
+            "SELECT * FROM eco_loans ORDER BY id DESC LIMIT $limit"
+        )->fetchAll();
+    }
+
     public function rewards(int $user): array
     {
         return $this->query('SELECT * FROM eco_rewards WHERE member=? ORDER BY redeemed IS NULL DESC, earned DESC LIMIT 20', [$user])->fetchAll();
@@ -35,7 +43,7 @@ final class Cup
         return (int)$this->query('SELECT COUNT(*) FROM eco_loans WHERE member=? AND returned IS NOT NULL', [$user])->fetchColumn();
     }
 
-    public function submit(int $user, string $op, int $station, string $token, string $cup, int $version): string
+    public function submit(int $user, string $op, int $station, string $token, string $cup, int $version, string $borrowerName = '', string $studentId = '', string $borrowerPhone = ''): string
     {
         if (!isset(self::PLACES[$station])) throw new DomainException('Hãy chọn quầy.');
         $this->db->beginTransaction();
@@ -44,7 +52,7 @@ final class Cup
             if ($role === 'user' && in_array($op, ['borrow','cancel'], true)) {
                 $result = $this->request($user, $op, $station, $token);
             } elseif ($role === 'admin') {
-                $result = $this->counter($user, $op, $station, $token, $cup, $version);
+                $result = $this->counter($user, $op, $station, $token, $cup, $version, $borrowerName, $studentId, $borrowerPhone);
             } else {
                 throw new DomainException('Tài khoản không có quyền thực hiện thao tác này.');
             }
@@ -73,7 +81,7 @@ final class Cup
         return 'Đã tạo mã. Đưa mã này cho nhân viên khi nhận cốc.';
     }
 
-    private function counter(int $staff, string $op, int $station, string $token, string $cup, int $version): string
+    private function counter(int $staff, string $op, int $station, string $token, string $cup, int $version, string $borrowerName, string $studentId, string $borrowerPhone): string
     {
         if ($op === 'redeem') {
             $st = $this->query('UPDATE eco_rewards SET redeemed=NOW(),station=?,redeemed_by=? WHERE token=? AND redeemed IS NULL', [$station,$staff,$token]);
@@ -88,9 +96,21 @@ final class Cup
         $loan = $this->query('SELECT * FROM eco_loans WHERE token=? AND returned IS NULL FOR UPDATE', [$token])->fetch();
         if (!$loan) throw new DomainException('Mã mượn không đúng hoặc lượt này đã kết thúc.');
         if ($op === 'issue' && !$loan['issued'] && (int)$loan['origin'] === $station) {
+            $borrowerName = trim($borrowerName);
+            $studentId = strtoupper(trim($studentId));
+            $borrowerPhone = trim($borrowerPhone);
+            if ($borrowerName === '' || mb_strlen($borrowerName) > 120) {
+                throw new DomainException('Nhập họ tên người mượn (tối đa 120 ký tự).');
+            }
+            if ($studentId === '' || mb_strlen($studentId) > 40) {
+                throw new DomainException('Nhập MSSV hợp lệ (tối đa 40 ký tự).');
+            }
+            if (!preg_match('/^\\d{10}$/', $borrowerPhone)) {
+                throw new DomainException('Số điện thoại người mượn phải gồm đúng 10 chữ số.');
+            }
             $st = $this->query("UPDATE eco_cups SET state='out',version=version+1 WHERE code=? AND station=? AND state='clean'", [$cup,$station]);
             if (!$st->rowCount()) throw new DomainException('Chọn cốc sạch tại đúng quầy mượn.');
-            $this->query('UPDATE eco_loans SET issued=NOW(),issued_by=?,cup=? WHERE id=?', [$staff,$cup,$loan['id']]);
+            $this->query('UPDATE eco_loans SET issued=NOW(),issued_by=?,cup=?,borrower_name=?,student_id=?,borrower_phone=? WHERE id=?', [$staff,$cup,$borrowerName,$studentId,$borrowerPhone,$loan['id']]);
             return "Đã giao cốc $cup.";
         }
         if ($op !== 'return' || !$loan['issued'] || $loan['cup'] !== $cup) {
