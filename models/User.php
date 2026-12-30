@@ -132,6 +132,8 @@ class User
             }
 
             if ($change === 'delete') {
+                $this->db->prepare('DELETE FROM green_schedules WHERE account_id = ?')->execute([$target]);
+                $this->db->prepare('DELETE FROM green_checkins WHERE account_id = ?')->execute([$target]);
                 $this->db->prepare('DELETE FROM cart_items WHERE user_id = ?')->execute([$target]);
                 $statement = $this->db->prepare(
                     "UPDATE account SET deleted_at = NOW(), username = ?, password = '',

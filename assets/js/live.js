@@ -10,7 +10,7 @@
 
     function mount() {
         lifecycle = new AbortController();
-        dirty = false;
+        dirty = Boolean(main().querySelector('.green-form [role="alert"]'));
         document.dispatchEvent(new CustomEvent('page:mount', {detail: {signal: lifecycle.signal}}));
     }
 
@@ -102,7 +102,9 @@
         if (sync && samePage) return;
         const message = next.querySelector('.flash, [role="alert"]');
         if (message) notify(message.textContent.trim());
-        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+        if (form && next.dataset.action === 'green' && form.elements.operation?.value !== 'checkin') {
+            next.scrollIntoView({block: 'start'});
+        } else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
         else if (!samePage || mode === 'push') window.scrollTo(0, 0);
     }
 

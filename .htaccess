@@ -1,6 +1,7 @@
 Options -Indexes
 DirectoryIndex index.php
 RewriteEngine On
+RewriteRule ^green-reminder$ index.php?action=green-reminder [END]
 RewriteRule ^(config|models|controllers|views|helpers|docker|\.git)(/|$) - [F,L,NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^uploads/products/[0-9a-f]{32}\.(gif|webp|png|jpg)$ image.php [END]

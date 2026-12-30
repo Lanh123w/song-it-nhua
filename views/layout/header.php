@@ -51,6 +51,7 @@ function csrf(): string
     <link rel="stylesheet" href="assets/css/site-layout.css?v=1">
     <link rel="stylesheet" href="assets/css/cups.css?v=4">
     <link rel="stylesheet" href="assets/css/desk.css?v=1">
+    <link rel="stylesheet" href="assets/css/green.css?v=1">
 </head>
 <body>
     <div class="announcement">
@@ -65,6 +66,7 @@ function csrf(): string
         <nav class="main-nav" aria-label="Điều hướng chính">
             <a <?= in_array($currentAction, ['list', 'detail'], true) ? 'class="active" aria-current="page"' : '' ?> href="index.php">Sản phẩm</a>
             <a <?= $currentAction === 'cups' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=cups"><?= SessionHelper::canOperateCounter() ? 'Quầy cốc' : 'Mượn cốc' ?></a>
+            <a <?= $currentAction === 'green' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=green">Lịch Xanh</a>
             <a href="index.php#about">Về chúng mình</a>
             <?php if (SessionHelper::isAdmin()): ?>
                 <a href="index.php?action=accounts" <?= $currentAction === 'accounts' ? 'aria-current="page" class="active"' : '' ?>>Tài khoản</a>

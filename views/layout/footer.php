@@ -124,6 +124,7 @@ echo $content;
         <nav class="footer-column" aria-label="Khám phá">
             <h2>Khám phá</h2>
             <a href="index.php#products">Sản phẩm</a>
+            <a href="index.php?action=green">Lịch Xanh</a>
             <a href="index.php#about">Về chúng mình</a>
             <a href="index.php?action=cart">Giỏ hàng</a>
         </nav>
@@ -164,7 +165,7 @@ echo $content;
 <script src="assets/js/cups/jsQR.js" defer></script>
 <script src="assets/js/cups/ui.js?v=4" defer></script>
 <script src="assets/js/cups/bridge.js?v=4" defer></script>
-<script src="assets/js/live.js?v=2" defer></script>
+<script src="assets/js/live.js?v=3" defer></script>
 <script src="assets/js/pixel-pet-chibi.js?v=3" defer></script>
 <script src="assets/js/pixel-pet-bunny.js?v=4" defer></script>
 <script src="assets/js/pixel-pet.js?v=23" defer></script>

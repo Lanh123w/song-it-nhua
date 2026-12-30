@@ -3,6 +3,11 @@
 
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/helpers/SessionHelper.php';
+if (($_GET['action'] ?? '') === 'green-reminder') {
+    require __DIR__ . '/controllers/GreenReminder.php';
+    exit;
+}
+
 require_once __DIR__ . '/helpers/CloudSession.php';
 session_set_save_handler(new CloudSession($pdo), true);
 session_start(['cookie_secure'=>true,'cookie_httponly'=>true,'cookie_samesite'=>'Lax','use_strict_mode'=>true,'gc_probability'=>1,'gc_divisor'=>100]);
@@ -25,6 +30,12 @@ if (isset($_SERVER['HTTP_X_PAGE_UPDATE'])) {
             $_SESSION['cart_db_user_id'] = $accountId;
         }
     }
+}
+
+if ($action === 'green') {
+    require_once __DIR__ . '/controllers/GreenController.php';
+    (new GreenController($pdo))->handle();
+    exit;
 }
 
 if ($action === 'cups') {
