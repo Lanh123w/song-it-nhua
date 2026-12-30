@@ -17,6 +17,7 @@
     const video = form.querySelector('video');
     const scan = form.querySelector('#scan');
     const status = form.querySelector('#scan-status');
+    const confirmButton = form.querySelector('#confirm-cup');
     let lookupSequence = 0;
     let lookupTimer = null;
     function update() {
@@ -24,6 +25,7 @@
         cup.disabled = document.querySelector('#pick-cup').hidden = op.value === 'redeem';
         const collectingBorrower = op.value === 'issue';
         borrowerFields.hidden = !collectingBorrower;
+        borrowerFields.disabled = !collectingBorrower;
         borrowerName.required = collectingBorrower;
         studentId.required = collectingBorrower;
         borrowerPhone.required = collectingBorrower;
@@ -33,8 +35,9 @@
         document.querySelector('#confirm-cup').textContent = 'Xác nhận ' + op.selectedOptions[0].textContent.toLowerCase();
     }
     op.onchange = () => {
+        clearTimeout(lookupTimer);
         update();
-        if (/^[A-F0-9]{12}$/i.test(token.value.trim())) lookupBorrower();
+        lookupBorrower();
     };
     update();
     const canvas = document.createElement('canvas');
@@ -43,12 +46,13 @@
         video.srcObject?.getTracks().forEach(track => track.stop());
         video.srcObject = null;
         video.hidden = true;
-        scan.textContent = 'Quét mã QR';
+        scan.textContent = 'Quét bằng camera máy này';
     }
 
     async function lookupBorrower() {
         const code = token.value.trim().toUpperCase();
         const sequence = ++lookupSequence;
+        confirmButton.disabled = true;
         if (!/^[A-F0-9]{12}$/.test(code)) {
             borrowerName.value = '';
             studentId.value = '';
@@ -59,6 +63,7 @@
 
         token.value = code;
         if (!['issue', 'return'].includes(op.value)) {
+            confirmButton.disabled = false;
             status.textContent = 'Đã đọc mã. Kiểm tra thao tác rồi xác nhận.';
             return;
         }
@@ -82,6 +87,11 @@
             borrowerName.value = profile.fullname || '';
             studentId.value = profile.student_id || '';
             borrowerPhone.value = profile.phone || '';
+            confirmButton.disabled = false;
+            if (op.value === 'return') {
+                status.textContent = [profile.fullname, profile.student_id, 'Kiểm tra mã trên cốc trước khi nhận lại.'].filter(Boolean).join(' · ');
+                return;
+            }
             status.textContent = profile.complete
                 ? `Đã tìm thấy hồ sơ: ${profile.fullname} · MSSV ${profile.student_id}. Kiểm tra thông tin trước khi giao cốc.`
                 : 'Hồ sơ còn thiếu thông tin. Nhân viên nhập các mục còn trống để lưu vào tài khoản.';
@@ -93,6 +103,10 @@
 
     token.addEventListener('input', () => {
         clearTimeout(lookupTimer);
+        ++lookupSequence;
+        confirmButton.disabled = true;
+        borrowerName.value = studentId.value = borrowerPhone.value = '';
+        status.textContent = '';
         lookupTimer = setTimeout(lookupBorrower, 120);
     });
 

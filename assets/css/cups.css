@@ -31,6 +31,12 @@
 .cups video{padding:0;max-height:360px;aspect-ratio:4/3;object-fit:cover;background:#102b27}
 .cup-row{flex-wrap:wrap;padding:12px 0;border-top:1px solid #e4ebe5;font-size:14px}
 .cup-code{letter-spacing:.12em;font-size:18px}
+.pair-qr svg {
+    display: block;
+    width: 260px;
+    max-width: 100%;
+    height: auto;
+}
 .cup-qr svg{width:190px;max-width:100%;height:auto}
 .cup-refresh{color:#087769}
 @media(max-width:730px){.cup-cols,.cup-places{grid-template-columns:1fr;gap:10px}.cup-intro{display:block}.cups{margin:15px auto}.cup-places a{padding:14px}.cup-score{padding:14px}}

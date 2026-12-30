@@ -3,14 +3,17 @@
 <article>
     <small><?= e(Cup::PLACES[$place]) ?></small>
     <h2>Xử lý tại quầy</h2>
+    <button type="button" id="connect-phone">Kết nối điện thoại</button>
+    <div id="pair-code" class="pair-qr"></div>
+    <p id="pair-status" class="cup-camera-help" role="status">Dùng điện thoại để quét và xem hồ sơ ngay trên máy tính này.</p>
     <form method="post" action="<?= e($url) ?>" id="station-form">
         <input type="hidden" name="csrf_token" value="<?= csrf() ?>">
         <label>Thao tác<select name="op">
             <option value="issue">Giao cốc</option><option value="return">Nhận lại cốc</option><option value="redeem">Dùng mã giảm 5.000đ</option>
         </select></label>
         <label>Mã của sinh viên<input name="token" maxlength="12" pattern="[a-fA-F0-9]{12}" required autocomplete="off" placeholder="Quét QR hoặc nhập 12 ký tự"></label>
-        <button type="button" class="plain" id="scan">Quét mã QR</button>
-        <p class="cup-camera-help">Dùng điện thoại: mở trang quầy này qua HTTPS, bấm Quét mã QR và cho phép camera. Không cần máy quét rời.</p>
+        <button type="button" class="plain" id="scan">Quét bằng camera máy này</button>
+        <p class="cup-camera-help">Bạn cũng có thể nhập mã 12 ký tự của sinh viên.</p>
         <video muted playsinline hidden aria-label="Camera quét mã QR"></video><p role="status" id="scan-status" aria-live="polite"></p>
         <fieldset id="borrower-fields">
             <legend>Thông tin người mượn</legend>

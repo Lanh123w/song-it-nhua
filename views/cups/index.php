@@ -79,5 +79,8 @@ function cupQr(string $value): void { ?>
 </section>
 <script src="assets/js/cups/qrcode.js"></script>
 <?php if ($admin): ?><script src="assets/js/cups/jsQR.js"></script><?php endif ?>
-<script src="assets/js/cups/ui.js"></script>
+<script src="assets/js/cups/ui.js?v=2"></script>
+<?php if ($admin): ?>
+    <script src="assets/js/cups/bridge.js"></script>
+<?php endif ?>
 <?php require __DIR__.'/../layout/footer.php'; ?>

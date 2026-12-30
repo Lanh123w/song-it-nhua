@@ -19,6 +19,11 @@ if ($action === 'cups') {
     exit;
 }
 
+if ($action === 'cup-scanner') {
+    require __DIR__ . '/controllers/CupScanner.php';
+    exit;
+}
+
 if ($action === 'cup-borrower') {
     require_once __DIR__ . '/controllers/CupController.php';
     (new CupController(new Cup($pdo)))->lookupBorrower();
