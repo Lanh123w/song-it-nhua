@@ -12,6 +12,20 @@ require_once __DIR__ . '/controllers/AccountController.php';
 $controller = new ProductController($pdo);
 $action = $_GET['action'] ?? 'list';
 
+if (isset($_SERVER['HTTP_X_PAGE_UPDATE'])) {
+    header('Cache-Control: private, no-store');
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $_SERVER['HTTP_X_PAGE_UPDATE'] === 'sync') {
+        // A background read must never save stale cart or flash data over a concurrent POST.
+        session_abort();
+        unset($_SESSION['flash']);
+        if (SessionHelper::isLoggedIn()) {
+            $accountId = (int) SessionHelper::user()['id'];
+            $_SESSION['cart'] = (new Cart($pdo))->get($accountId);
+            $_SESSION['cart_db_user_id'] = $accountId;
+        }
+    }
+}
+
 if ($action === 'cups') {
     define('CUP_PAGE', true);
     require_once __DIR__ . '/controllers/CupController.php';

@@ -5,7 +5,7 @@
     <h2>Xử lý tại quầy</h2>
     <button type="button" id="connect-phone">Kết nối điện thoại</button>
     <div id="pair-code" class="pair-qr"></div>
-    <p id="pair-status" class="cup-camera-help" role="status">Dùng điện thoại để quét và xem hồ sơ ngay trên máy tính này.</p>
+    <p id="pair-status" class="cup-camera-help" role="status">Ghép nối một lần, sau đó bấm Quét và gửi trên điện thoại để xem hồ sơ tại đây.</p>
     <form method="post" action="<?= e($url) ?>" id="station-form">
         <input type="hidden" name="csrf_token" value="<?= csrf() ?>">
         <label>Thao tác<select name="op">

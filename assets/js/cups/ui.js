@@ -1,4 +1,4 @@
-(() => {
+document.addEventListener('page:mount', ({detail: {signal}}) => {
     document.querySelectorAll('.cup-qr').forEach(box => {
         const qr = qrcode(0, 'M');
         qr.addData(box.dataset.qr || location.origin + location.pathname + '?action=cups&place=' + (new URLSearchParams(location.search).get('place') === '2' ? '2' : '1'));
@@ -7,7 +7,9 @@
         if (box.hasAttribute('data-station')) {
             const svg = box.querySelector('svg');
             svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
-            document.querySelector('#save-qr').href = URL.createObjectURL(new Blob([svg.outerHTML], {type:'image/svg+xml'}));
+            const url = URL.createObjectURL(new Blob([svg.outerHTML], {type:'image/svg+xml'}));
+            document.querySelector('#save-qr').href = url;
+            signal.addEventListener('abort', () => URL.revokeObjectURL(url));
         }
     });
     const form = document.querySelector('#station-form');
@@ -34,6 +36,23 @@
         }
         document.querySelector('#confirm-cup').textContent = 'Xác nhận ' + op.selectedOptions[0].textContent.toLowerCase();
     }
+    let stockMarkup = cup.innerHTML;
+    form.addEventListener('stock:update', event => {
+        const previous = cup.value;
+        const choices = event.detail;
+        if (stockMarkup === choices.innerHTML) return;
+        stockMarkup = choices.innerHTML;
+        cup.replaceChildren(...choices.children);
+        update();
+        if ([...cup.options].some(item => item.value === previous && !item.disabled)) {
+            cup.value = previous;
+        }
+    });
+    form.addEventListener('scan:clear', () => {
+        token.value = '';
+        token.dispatchEvent(new Event('input'));
+        update();
+    });
     op.onchange = () => {
         clearTimeout(lookupTimer);
         update();
@@ -139,6 +158,7 @@
                 audio:false,
                 video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}
             });
+            if (signal.aborted) return stop();
             video.hidden = false;
             scan.textContent = 'Dừng quét';
             await video.play();
@@ -148,5 +168,10 @@
             status.textContent = error.message || 'Không mở được camera. Hãy cấp quyền camera cho trang này hoặc nhập mã bằng tay.';
         } finally { scan.disabled = false; }
     };
-    window.addEventListener('pagehide',stop);
-})();
+    window.addEventListener('pagehide', stop, {signal});
+    signal.addEventListener('abort', () => {
+        ++lookupSequence;
+        clearTimeout(lookupTimer);
+        stop();
+    });
+});

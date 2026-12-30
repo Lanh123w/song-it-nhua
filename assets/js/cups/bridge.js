@@ -6,6 +6,7 @@
         const response = await fetch(endpoint, {
             method: 'POST',
             body: new URLSearchParams({operation, ...fields}),
+            signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(10000) : undefined,
             cache: 'no-store'
         });
         if (response.status >= 500) throw new Error('Mất kết nối với quầy. Hãy thử lại.');
@@ -18,7 +19,7 @@
         return data;
     }
 
-    function desktop(form) {
+    function desktop(form, signal) {
         const button = document.querySelector('#connect-phone');
         const output = document.querySelector('#pair-code');
         const status = document.querySelector('#pair-status');
@@ -26,6 +27,7 @@
         const storage = key + '-desktop';
         let link = JSON.parse(sessionStorage.getItem(storage));
         let timer;
+        signal.addEventListener('abort', () => clearTimeout(timer));
 
         function clear(message) {
             clearTimeout(timer);
@@ -37,14 +39,23 @@
         }
 
         async function poll(current) {
-            if (!current || link !== current) return;
+            if (signal.aborted || !current || link !== current) return;
+            if (document.hidden || form.hasAttribute('aria-busy')) {
+                timer = setTimeout(() => poll(current), 900);
+                return;
+            }
             try {
                 const data = await post('poll', {csrf, channel: current.channel});
+                if (signal.aborted) return;
+                if (form.hasAttribute('aria-busy')) {
+                    timer = setTimeout(() => poll(current), 900);
+                    return;
+                }
                 if (link !== current) return;
                 if (Number(data.paired)) {
                     output.replaceChildren();
-                    status.textContent = 'Đã kết nối điện thoại · Chọn thao tác rồi quét mã sinh viên.';
-                    if (Number(data.revision) > current.revision) {
+                    status.textContent = 'Đã kết nối · Chọn thao tác, sau đó bấm Quét và gửi trên điện thoại.';
+                    if (data.scan_code && Number(data.revision) > current.revision) {
                         current.revision = Number(data.revision);
                         sessionStorage.setItem(storage, JSON.stringify(current));
                         form.elements.token.value = data.scan_code;
@@ -52,16 +63,19 @@
                         form.elements.token.dispatchEvent(new Event('input', {bubbles: true}));
                         form.elements.token.scrollIntoView({block: 'center', behavior: 'smooth'});
                     }
+                    if (data.scan_code) {
+                        await post('ack', {csrf, channel: current.channel, revision: data.revision});
+                    }
                 } else if (!output.childElementCount) {
                     clear('Hãy tạo lại mã ghép nối.');
                     return;
                 }
             } catch (error) {
-                if (link !== current) return;
+                if (signal.aborted || link !== current) return;
                 if (error.expired) return clear(error.message);
                 status.textContent = 'Đang kết nối lại…';
             }
-            timer = setTimeout(() => poll(current), 1500);
+            timer = setTimeout(() => poll(current), 900);
         }
 
         button.onclick = async () => {
@@ -123,42 +137,61 @@
 
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d', {willReadFrequently: true});
-        let timer;
+        const send = document.querySelector('#send-code');
+
         function stop() {
-            clearTimeout(timer);
             video.srcObject?.getTracks().forEach(track => track.stop());
             video.srcObject = null;
             video.hidden = true;
-            button.textContent = 'Quét tiếp';
+            send.hidden = true;
+            button.textContent = 'Mở camera';
+            button.classList.remove('plain');
         }
 
-        async function read() {
-            if (!video.srcObject) return;
-            if (video.readyState >= 2 && video.videoWidth) {
-                const scale = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
-                canvas.width = video.videoWidth * scale;
-                canvas.height = video.videoHeight * scale;
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const code = jsQR(frame.data, frame.width, frame.height)?.data?.trim().toUpperCase();
-                if (code && /^[A-F0-9]{12}$/.test(code)) {
-                    stop();
-                    button.disabled = true;
-                    status.textContent = 'Đang gửi mã…';
-                    try {
-                        await post('send', {...link, code});
-                        status.textContent = 'Đã gửi mã. Hãy xác nhận trên máy tính trước khi quét tiếp.';
-                        button.disabled = false;
-                    } catch (error) {
-                        status.textContent = error.message;
-                        button.disabled = Boolean(error.expired);
-                    }
+        function captureCode() {
+            if (video.readyState < 2 || !video.videoWidth || video.paused) return;
+            const scale = Math.min(1, 1080 / Math.max(video.videoWidth, video.videoHeight));
+            canvas.width = video.videoWidth * scale;
+            canvas.height = video.videoHeight * scale;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            return jsQR(frame.data, frame.width, frame.height)?.data?.trim().toUpperCase();
+        }
+
+        send.onclick = async () => {
+            if (send.disabled || !video.srcObject) return;
+            send.disabled = true;
+            button.disabled = true;
+            try {
+                const code = captureCode();
+                if (!code || !/^[A-F0-9]{12}$/.test(code)) {
+                    status.textContent = 'Chưa đọc được mã. Giữ QR trong khung rồi bấm Quét và gửi.';
                     return;
                 }
-                if (code) status.textContent = 'Hãy đưa mã QR của sinh viên vào khung hình.';
+                status.textContent = 'Đang gửi mã…';
+                await post('send', {...link, code});
+                status.textContent = 'Đang chờ máy tính nhận mã…';
+                for (let attempt = 0; attempt < 6; attempt++) {
+                    await new Promise(resolve => setTimeout(resolve, 650));
+                    const receipt = await post('receipt', link);
+                    if (receipt.received) {
+                        status.textContent = 'Máy tính đã nhận mã …' + code.slice(-4) + '.';
+                        return;
+                    }
+                }
+                status.textContent = 'Chưa thấy máy tính xác nhận. Hãy mở lại tab quầy và kiểm tra mã.';
+            } catch (error) {
+                status.textContent = error.message;
+                if (error.expired) {
+                    stop();
+                    sessionStorage.removeItem(storage);
+                    button.hidden = true;
+                }
+            } finally {
+                send.disabled = false;
+                button.disabled = false;
             }
-            timer = setTimeout(read, 160);
-        }
+        };
 
         status.textContent = 'Đã ghép nối. Bấm mở camera và cho phép truy cập để quét mã sinh viên.';
         button.disabled = false;
@@ -175,9 +208,10 @@
                 });
                 video.hidden = false;
                 await video.play();
-                button.textContent = 'Dừng quét';
-                status.textContent = 'Đưa mã sinh viên vào khung hình.';
-                read();
+                button.textContent = 'Tắt camera';
+                button.classList.add('plain');
+                send.hidden = false;
+                status.textContent = 'Đưa QR sinh viên vào khung rồi bấm Quét và gửi.';
             } catch {
                 stop();
                 status.textContent = 'Không mở được camera. Hãy mở bằng Safari hoặc Chrome và cấp quyền camera.';
@@ -188,7 +222,9 @@
         window.addEventListener('pagehide', stop);
     }
 
-    const form = document.querySelector('#station-form');
-    if (form) desktop(form);
-    else if (document.querySelector('#phone-status')) phone();
+    if (document.querySelector('#phone-status')) phone();
+    document.addEventListener('page:mount', ({detail: {signal}}) => {
+        const form = document.querySelector('#station-form');
+        if (form) desktop(form, signal);
+    });
 })();

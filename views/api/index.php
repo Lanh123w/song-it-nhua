@@ -45,5 +45,4 @@ require __DIR__ . '/../layout/header.php';
     <h2 class="h4 mt-4">Kết quả <span id="api-status" aria-live="polite"></span></h2>
     <pre id="api-result" class="bg-light p-3 rounded" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">Chưa gửi yêu cầu.</pre>
 </section>
-<script src="assets/js/api-demo.js"></script>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

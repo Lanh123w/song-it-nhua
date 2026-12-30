@@ -1,4 +1,4 @@
-(() => {
+document.addEventListener('page:mount', ({detail: {signal}}) => {
     document.querySelectorAll('[data-status-toggle]').forEach(button => {
         const order = button.closest('[data-order-id]');
         const panelId = button.getAttribute('aria-controls');
@@ -31,4 +31,4 @@
 
         update();
     });
-})();
+});

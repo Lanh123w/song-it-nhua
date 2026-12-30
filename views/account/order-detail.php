@@ -229,6 +229,4 @@ $lastEvent = $statusHistory
     </div>
 </section>
 
-<script src="assets/js/order-progress.js?v=1" defer></script>
-<script src="assets/js/order-tracking.js?v=3" defer></script>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

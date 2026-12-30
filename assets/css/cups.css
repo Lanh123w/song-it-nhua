@@ -41,4 +41,4 @@
 .cup-refresh{color:#087769}
 @media(max-width:730px){.cup-cols,.cup-places{grid-template-columns:1fr;gap:10px}.cup-intro{display:block}.cups{margin:15px auto}.cup-places a{padding:14px}.cup-score{padding:14px}}
 /* Giữ mã QR luôn rõ khi đưa cho nhân viên. */
-#pixel-pet-wrapper,.pixel-pet-picker{display:none!important}
+body:has(.cups) #pixel-pet-wrapper,body:has(.cups) .pixel-pet-picker{display:none!important}

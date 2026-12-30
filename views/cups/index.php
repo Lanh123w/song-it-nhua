@@ -51,7 +51,7 @@ function cupQr(string $value): void { ?>
             <?php if (!$active['issued']): ?>
             <form action="<?= e($url) ?>" method="post"><?php cupFields('cancel',$active['token']) ?><button class="plain">Hủy yêu cầu</button></form>
             <?php endif ?>
-            <a class="cup-refresh" href="<?= e($url) ?>">Cập nhật trạng thái</a>
+            <small role="status">Trạng thái tự động cập nhật</small>
         <?php endif ?>
         </article>
         <article>
@@ -77,10 +77,4 @@ function cupQr(string $value): void { ?>
     <?php endforeach ?></article>
     <?php endif; endif ?>
 </section>
-<script src="assets/js/cups/qrcode.js"></script>
-<?php if ($admin): ?><script src="assets/js/cups/jsQR.js"></script><?php endif ?>
-<script src="assets/js/cups/ui.js?v=2"></script>
-<?php if ($admin): ?>
-    <script src="assets/js/cups/bridge.js"></script>
-<?php endif ?>
 <?php require __DIR__.'/../layout/footer.php'; ?>

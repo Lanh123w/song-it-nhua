@@ -1,4 +1,4 @@
-(() => {
+document.addEventListener('page:mount', ({detail: {signal}}) => {
     const tracker = document.querySelector('[data-order-tracking]');
     if (!tracker) return;
 
@@ -143,7 +143,7 @@
             renderedHistorySignature = historySignature;
         }
 
-        if (syncStatus) syncStatus.textContent = 'Shop cập nhật · đồng bộ mỗi 10 giây';
+        if (syncStatus) syncStatus.textContent = 'Shop cập nhật · đồng bộ mỗi 4 giây';
     }
 
     async function refreshStatus() {
@@ -158,7 +158,7 @@
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || 'Không thể cập nhật trạng thái.');
 
-            renderStatus(data);
+            if (!signal.aborted) renderStatus(data);
             hasLoggedError = false;
         } catch (error) {
             if (!hasLoggedError) {
@@ -172,8 +172,9 @@
     }
 
     refreshStatus();
-    window.setInterval(refreshStatus, 10000);
+    const timer = window.setInterval(refreshStatus, 4000);
+    signal.addEventListener('abort', () => clearInterval(timer));
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) refreshStatus();
-    });
-})();
+    }, {signal});
+});

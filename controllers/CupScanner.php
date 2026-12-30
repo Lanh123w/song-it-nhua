@@ -35,7 +35,7 @@ $desktop = SessionHelper::isAdmin()
     && hash_equals($_SESSION['csrf_token'], scannerField('csrf'));
 session_abort();
 
-if (!$desktop && !in_array($operation, ['pair', 'send'], true)) {
+if (!$desktop && !in_array($operation, ['pair', 'send', 'receipt'], true)) {
     scannerReply(['message' => 'Hãy đăng nhập lại tại quầy.'], 403);
 }
 
@@ -77,6 +77,15 @@ try {
         scannerReply($row);
     }
 
+    if ($operation === 'ack') {
+        $statement = $pdo->prepare(
+            'UPDATE cup_scanners SET scan_code=NULL
+             WHERE `channel`=? AND owner_hash=? AND `revision`=?'
+        );
+        $statement->execute([$channel, $owner, (int) scannerField('revision')]);
+        scannerReply(['received' => true]);
+    }
+
     if ($operation === 'close') {
         $statement = $pdo->prepare('DELETE FROM cup_scanners WHERE `channel`=? AND owner_hash=?');
         $statement->execute([$channel, $owner]);
@@ -95,6 +104,19 @@ try {
             scannerReply($expired, 410);
         }
         scannerReply(compact('secret'));
+    }
+
+    if ($operation === 'receipt') {
+        $statement = $pdo->prepare(
+            'SELECT scan_code IS NULL FROM cup_scanners
+             WHERE `channel`=? AND secret_hash=? AND paired=1 AND expires>UNIX_TIMESTAMP()'
+        );
+        $statement->execute([$channel, $hash]);
+        $received = $statement->fetchColumn();
+        if ($received === false) {
+            scannerReply($expired, 410);
+        }
+        scannerReply(['received' => (bool) $received]);
     }
 
     $code = scannerField('code');

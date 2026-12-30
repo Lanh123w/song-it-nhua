@@ -1,4 +1,4 @@
-﻿(() => {
+﻿document.addEventListener('page:mount', ({detail: {signal}}) => {
     const form = document.getElementById('cart-update-form');
     const quantityInputs = document.querySelectorAll('.quantity-input[data-unit-price]');
     const subtotalElement = document.getElementById('cart-subtotal');
@@ -40,4 +40,4 @@
         input.addEventListener('input', updateCartPrices);
         input.addEventListener('change', updateCartPrices);
     });
-})();
+});

@@ -95,8 +95,4 @@ $total = array_sum(array_map(
     </div>
 <?php endif; ?>
 
-<?php if ($products): ?>
-    <script src="assets/js/cart.js?v=4" defer></script>
-<?php endif; ?>
-
 <?php require __DIR__ . '/../layout/footer.php'; ?>

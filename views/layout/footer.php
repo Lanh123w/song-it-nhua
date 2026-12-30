@@ -1,3 +1,21 @@
+<?php
+$content = ob_get_clean();
+$version = hash('sha256', $content);
+if ($syncPage) {
+    $layout = ob_get_clean();
+    header('X-Cart-Count: ' . (int) $cartCount);
+    if (hash_equals($version, $_SERVER['HTTP_X_VIEW_VERSION'] ?? '')
+        && (string) ($currentUser['id'] ?? 0) === ($_SERVER['HTTP_X_VIEW_USER'] ?? '')) {
+        http_response_code(204);
+        exit;
+    }
+    echo $layout;
+}
+echo $content;
+?>
+<template id="live-version" data-version="<?= $version ?>"></template>
+</main>
+<?php if (empty($_SERVER['HTTP_X_PAGE_UPDATE'])): ?>
 <div id="pixel-pet-wrapper" aria-hidden="true">
   <div id="pixel-pet-sprite">
     <svg viewBox="0 -5 24 26" width="60" height="60" shape-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg">
@@ -93,7 +111,7 @@
     <input id="pixel-pet-size" type="range" min="36" max="180" step="2" value="60">
   </div>
 </div>
-</main>
+<?php endif; ?>
 
 <footer class="site-footer" id="footer">
     <div class="footer-content" id="about">
@@ -135,7 +153,16 @@
 </footer>
 
 <script src="assets/js/interactions.js" defer></script>
-<script src="assets/js/store.js?v=2" defer></script>
+<script src="assets/js/store.js?v=3" defer></script>
+<script src="assets/js/cart.js?v=5" defer></script>
+<script src="assets/js/order-progress.js?v=2" defer></script>
+<script src="assets/js/order-tracking.js?v=4" defer></script>
+<script src="assets/js/api-demo.js?v=2" defer></script>
+<script src="assets/js/cups/qrcode.js" defer></script>
+<script src="assets/js/cups/jsQR.js" defer></script>
+<script src="assets/js/cups/ui.js?v=3" defer></script>
+<script src="assets/js/cups/bridge.js?v=3" defer></script>
+<script src="assets/js/live.js?v=1" defer></script>
 <script src="assets/js/pixel-pet-chibi.js?v=3" defer></script>
 <script src="assets/js/pixel-pet-bunny.js?v=4" defer></script>
 <script src="assets/js/pixel-pet.js?v=23" defer></script>

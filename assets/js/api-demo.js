@@ -1,5 +1,6 @@
-(() => {
+document.addEventListener('page:mount', ({detail: {signal}}) => {
     const form = document.getElementById('api-form');
+    if (!form) return;
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const method = document.getElementById('api-method').value;
@@ -28,4 +29,4 @@
             result.textContent = error.message;
         }
     });
-})();
+});

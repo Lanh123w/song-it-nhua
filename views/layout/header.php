@@ -1,4 +1,8 @@
 <?php
+$syncPage = ($_SERVER['HTTP_X_PAGE_UPDATE'] ?? '') === 'sync';
+if ($syncPage) {
+    ob_start();
+}
 $pageTitle = $pageTitle ?? 'Sống Ít Nhựa';
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -45,7 +49,7 @@ function csrf(): string
     <link rel="stylesheet" href="assets/css/responsive.css?v=20261209">
     <link rel="stylesheet" href="assets/css/hero-photo.css?v=1">
     <link rel="stylesheet" href="assets/css/site-layout.css?v=1">
-    <?php if ($currentAction === 'cups'): ?><link rel="stylesheet" href="assets/css/cups.css"><?php endif ?>
+    <link rel="stylesheet" href="assets/css/cups.css?v=3">
 </head>
 <body>
     <div class="announcement">
@@ -97,9 +101,11 @@ function csrf(): string
 
     <div class="cart-notice" id="cart-notice" role="status" aria-live="polite" hidden></div>
 
-    <main class="page-shell">
+    <main class="page-shell" data-action="<?= e($currentAction) ?>" data-user="<?= (int) ($currentUser['id'] ?? 0) ?>">
         <?php if ($flash): ?>
             <div class="flash <?= e($flash['type']) ?>" role="status">
                 <?= e($flash['text']) ?>
             </div>
         <?php endif; ?>
+
+<?php ob_start(); ?>

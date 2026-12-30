@@ -107,5 +107,4 @@ $currentStatusLabel = $currentStatusKnown
     </div>
 </section>
 
-<script src="assets/js/order-progress.js?v=1" defer></script>
 <?php require __DIR__ . '/../layout/footer.php'; ?>
