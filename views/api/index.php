@@ -37,6 +37,7 @@ require __DIR__ . '/../layout/header.php';
   "price": 50000,
   "stock": 10,
   "category_id": null,
+  "commission_rate": 10,
   "image": null
 }</textarea></div>
             <div class="col-12"><button class="btn btn-primary" type="submit">Gửi yêu cầu</button></div>

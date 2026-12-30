@@ -277,7 +277,7 @@ class Order
             }
 
             $lock = $this->db->prepare(
-                'SELECT id, name, price, stock FROM products WHERE id = ? FOR UPDATE'
+                'SELECT id, name, price, stock, commission_rate FROM products WHERE id = ? FOR UPDATE'
             );
             $items = [];
             $total = 0.0;
@@ -291,6 +291,10 @@ class Order
                     throw new DomainException(
                         'Một sản phẩm vừa hết hàng hoặc không đủ số lượng. Hãy kiểm tra lại giỏ hàng.'
                     );
+                }
+
+                if ($product['commission_rate'] === null) {
+                    throw new DomainException('Sản phẩm chưa được cấu hình hoa hồng.');
                 }
 
                 $items[] = [$product, $quantity];
@@ -319,8 +323,8 @@ class Order
 
             $insertDetail = $this->db->prepare(
                 'INSERT INTO order_details
-                    (order_id, product_id, product_name, price, quantity, subtotal)
-                 VALUES (?, ?, ?, ?, ?, ?)'
+                    (order_id, product_id, product_name, price, quantity, subtotal, commission_rate)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
             );
             $reduceStock = $this->db->prepare(
                 'UPDATE products SET stock = stock - ? WHERE id = ?'
@@ -334,6 +338,7 @@ class Order
                     $product['price'],
                     $quantity,
                     $product['price'] * $quantity,
+                    $product['commission_rate'],
                 ]);
                 $reduceStock->execute([$quantity, $product['id']]);
             }

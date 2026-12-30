@@ -10,7 +10,7 @@ require __DIR__ . '/../layout/header.php';
             <h1>Quản lý <em>đơn hàng</em></h1>
             <p>Theo dõi các đơn hàng và cập nhật trạng thái giao hàng.</p>
         </div>
-        <a class="button button-dark" href="index.php">← Về cửa hàng</a>
+        <a class="button button-dark" href="index.php?action=commissions">Xem hoa hồng</a>
     </div>
 
     <?php if (!$orders): ?>

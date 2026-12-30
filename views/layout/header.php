@@ -52,6 +52,7 @@ function csrf(): string
     <link rel="stylesheet" href="assets/css/cups.css?v=4">
     <link rel="stylesheet" href="assets/css/desk.css?v=1">
     <link rel="stylesheet" href="assets/css/green.css?v=1">
+    <link rel="stylesheet" href="assets/css/commission.css?v=1">
 </head>
 <body>
     <div class="announcement">
@@ -71,6 +72,8 @@ function csrf(): string
             <?php if (SessionHelper::isAdmin()): ?>
                 <a href="index.php?action=accounts" <?= $currentAction === 'accounts' ? 'aria-current="page" class="active"' : '' ?>>Tài khoản</a>
                 <a <?= $currentAction === 'orders' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=orders">Đơn hàng</a>
+                <a <?= $currentAction === 'commissions' ? 'class="active" aria-current="page"' : '' ?>
+                    href="index.php?action=commissions">Hoa hồng</a>
                 <a <?= in_array($currentAction, ['create', 'edit', 'categories'], true) ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=categories">Quản lý</a>
             <?php endif; ?>
         </nav>

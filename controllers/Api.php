@@ -75,6 +75,16 @@ class Api
                 return;
             }
             
+            $rate = Product::parseRate(
+                property_exists($body, 'commission_rate')
+                    ? $body->commission_rate
+                    : ($product['commission_rate'] ?? null)
+            );
+            if ($rate === null) {
+                $this->respond(400, ['error' => 'Cần nhập commission_rate từ 0 đến 100, tối đa hai chữ số thập phân.']);
+                return;
+            }
+
             $name = $body->name ?? null;
             $description = $body->description ?? null;
             $price = $body->price ?? null;
@@ -102,7 +112,15 @@ class Api
                 $this->respond(409, ['error' => 'Tên sản phẩm đã tồn tại.']);
                 return;
             }
-            $data = ['name' => trim($name), 'description' => $description, 'price' => $price, 'stock' => $stock, 'category_id' => $categoryId, 'image' => $image];
+            $data = [
+                'name' => trim($name),
+                'description' => $description,
+                'price' => $price,
+                'stock' => $stock,
+                'category_id' => $categoryId,
+                'image' => $image,
+                'commission_rate' => $rate,
+            ];
             if ($method === 'POST') {
                 $this->products->create($data);
                 $newId = (int) $this->db->lastInsertId();

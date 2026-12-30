@@ -162,11 +162,23 @@ class Product
         return (bool) $statement->fetchColumn();
     }
 
+    public static function parseRate(mixed $value): ?string
+    {
+        if (!is_string($value) && !is_int($value) && !is_float($value)) {
+            return null;
+        }
+
+        $rate = str_replace(',', '.', trim((string) $value));
+        return preg_match('/^\d{1,3}(?:\.\d{1,2})?$/D', $rate) && (float) $rate <= 100
+            ? $rate
+            : null;
+    }
+
     public function create(array $data): void
     {
         $statement = $this->db->prepare(
-            'INSERT INTO products (name, description, price, image, stock, category_id)
-             VALUES (:name, :description, :price, :image, :stock, :category_id)'
+            'INSERT INTO products (name, description, price, image, stock, category_id, commission_rate)
+             VALUES (:name, :description, :price, :image, :stock, :category_id, :commission_rate)'
         );
         $statement->execute($data);
     }
@@ -181,7 +193,8 @@ class Product
                  price = :price,
                  image = :image,
                  stock = :stock,
-                 category_id = :category_id
+                 category_id = :category_id,
+                 commission_rate = :commission_rate
              WHERE id = :id'
         );
         $statement->execute($data);

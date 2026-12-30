@@ -14,6 +14,7 @@
         <a class="back-link" href="index.php">← Quay lại cửa hàng</a>
         <span class="eyebrow"><?= e($product['category_name'] ?? 'Sống Ít Nhựa') ?></span>
         <h1><?= e($product['name']) ?></h1>
+        <p>Sản phẩm liên kết. Sống Ít Nhựa có thể nhận hoa hồng từ đối tác mà bạn không phải trả thêm phí.</p>
         <p class="detail-price"><?= money($product['price']) ?></p>
         <p class="detail-description"><?= nl2br(e($product['description'])) ?></p>
         <p class="detail-stock">

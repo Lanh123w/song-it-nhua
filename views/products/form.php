@@ -29,6 +29,12 @@ $editing = !empty($product['id']);
             <input name="name" required maxlength="160" value="<?= e($product['name']) ?>">
         </label>
         <label>
+            Hoa hồng đối tác (%)
+            <input type="number" name="commission_rate" min="0" max="100" step="0.01"
+                required placeholder="Ví dụ 8,5" value="<?= e($product['commission_rate'] ?? '') ?>">
+            <small>Tỷ lệ mới chỉ áp dụng cho đơn đặt sau khi lưu.</small>
+        </label>
+        <label>
             Danh mục
             <select name="category_id" required>
                 <option value="">-- Chọn danh mục --</option>

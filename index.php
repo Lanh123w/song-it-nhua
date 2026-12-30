@@ -78,6 +78,7 @@ $routes = [
     'success' => 'success',
     'detail' => 'detail',
     'orders' => 'orders',
+    'commissions' => 'commissions',
     'order' => 'order',
     'order-status' => 'updateOrderStatus',
     'categories' => 'categoriesAdmin',

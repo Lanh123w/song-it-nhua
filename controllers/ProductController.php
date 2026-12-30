@@ -4,6 +4,7 @@ require_once __DIR__ . '/../models/Order.php';
 require_once __DIR__ . '/../models/Category.php';
 require_once __DIR__ . '/../models/Cart.php';
 require_once __DIR__ . '/../helpers/SessionHelper.php';
+require_once __DIR__ . '/../models/Commission.php';
 
 class ProductController
 {
@@ -143,6 +144,26 @@ class ProductController
         }
         $pageTitle = $product['name'];
         require __DIR__ . '/../views/products/detail.php';
+    }
+
+    public function commissions(): void
+    {
+        $this->requireAdmin();
+        $model = new Commission($this->db);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verifyCsrf();
+            $id = filter_input(INPUT_POST, 'order_id', FILTER_VALIDATE_INT);
+            $received = $id && $model->receive($id, (int) SessionHelper::user()['id']);
+            $_SESSION['flash'] = $received
+                ? ['type' => 'success', 'text' => "Đã ghi nhận hoa hồng đơn #$id."]
+                : ['type' => 'error', 'text' => 'Đơn chưa đủ điều kiện hoặc đã ghi nhận hoa hồng.'];
+            $this->redirect('index.php?action=commissions');
+        }
+
+        [$orders, $totals] = $model->report();
+        $labels = Order::statusLabels();
+        $pageTitle = 'Hoa hồng liên kết';
+        require __DIR__ . '/../views/orders/commissions.php';
     }
 
     public function orders(): void
@@ -501,6 +522,10 @@ class ProductController
         $stock = filter_var($_POST['stock'] ?? '', FILTER_VALIDATE_INT);
         $categoryId = filter_var($_POST['category_id'] ?? '', FILTER_VALIDATE_INT);
         $errors = [];
+        $rate = Product::parseRate($_POST['commission_rate'] ?? null);
+        if ($rate === null) {
+            $errors[] = 'Nhập hoa hồng từ 0 đến 100%, tối đa hai chữ số thập phân.';
+        }
         if ($name === '' || mb_strlen($name) > 160) {
             $errors[] = 'Tên sản phẩm không được để trống và tối đa 160 ký tự.';
         } elseif ((new Product($this->db))->nameExists($name, $id)) {
@@ -527,6 +552,7 @@ class ProductController
         if ($errors) {
             $_SESSION['product_errors'] = $errors;
             $_SESSION['product_form'] = [
+                'commission_rate' => $rate ?? '',
                 'name' => $name, 'description' => $description,
                 'price' => is_scalar($_POST['price'] ?? null) ? $_POST['price'] : '',
                 'stock' => is_scalar($_POST['stock'] ?? null) ? $_POST['stock'] : '',
@@ -535,6 +561,7 @@ class ProductController
             $this->redirect($id ? 'index.php?action=edit&id=' . $id : 'index.php?action=create');
         }
         return [
+            'commission_rate' => $rate,
             'name' => $name, 'description' => $description, 'price' => $price,
             'image' => '', 'stock' => $stock, 'category_id' => $categoryId,
         ];

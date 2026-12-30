@@ -124,6 +124,11 @@
                         </div>
                         <strong><?= money($product['price']) ?></strong>
                     </div>
+                    <?php if (SessionHelper::isAdmin()): ?>
+                        <small class="partner-rate">Hoa hồng <?= e((float) $product['commission_rate']) ?>% ·
+                            <?= money(round($product['price'] * $product['commission_rate'] / 100)) ?>/sp
+                        </small>
+                    <?php endif; ?>
                     <div class="product-actions">
                         <form method="post" action="index.php?action=add" data-cart-add>
                             <input type="hidden" name="csrf_token" value="<?= csrf() ?>">
