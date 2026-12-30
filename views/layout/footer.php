@@ -165,6 +165,7 @@ echo $content;
 <script src="assets/js/cups/jsQR.js" defer></script>
 <script src="assets/js/cups/ui.js?v=4" defer></script>
 <script src="assets/js/cups/bridge.js?v=4" defer></script>
+<script src="assets/js/commission.js?v=1" defer></script>
 <script src="assets/js/live.js?v=3" defer></script>
 <script src="assets/js/pixel-pet-chibi.js?v=3" defer></script>
 <script src="assets/js/pixel-pet-bunny.js?v=4" defer></script>

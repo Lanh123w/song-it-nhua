@@ -65,6 +65,8 @@ $editing = !empty($product['id']);
             </label>
         </div>
 
+        <output class="partner-rate" data-commission-preview aria-live="polite"></output>
+
         <?php if (!empty($product['image'])): ?>
             <p class="current-image">
                 Ảnh hiện tại:

@@ -1,5 +1,7 @@
 <?php
 require __DIR__ . '/../layout/header.php';
+$cancelled = $order['status'] === 'cancelled';
+$commission = $cancelled ? 0 : array_sum(array_column($order['items'], 'commission'));
 $currentStatusKnown = array_key_exists($order['status'], $labels);
 $currentStatusLabel = $currentStatusKnown
     ? $labels[$order['status']]
@@ -46,6 +48,9 @@ $currentStatusLabel = $currentStatusKnown
                     <div>
                         <b><?= e($item['product_name']) ?></b>
                         <small><?= money($item['price']) ?> × <?= (int) $item['quantity'] ?></small>
+                        <small>Hoa hồng <?= e((float) $item['commission_rate']) ?>% ·
+                            <?= money($cancelled ? 0 : $item['commission']) ?>
+                        </small>
                     </div>
                     <strong><?= money($item['subtotal']) ?></strong>
                 </div>
@@ -54,6 +59,10 @@ $currentStatusLabel = $currentStatusKnown
                 <span>Tổng cộng</span>
                 <strong><?= money($order['total_amount']) ?></strong>
             </div>
+            <a class="commission-line" href="index.php?action=commissions#commission-<?= (int) $order['id'] ?>">
+                <span>Hoa hồng liên kết ↗</span>
+                <strong><?= money($commission) ?></strong>
+            </a>
         </div>
 
         <div class="order-detail-card">

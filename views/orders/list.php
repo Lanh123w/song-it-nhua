@@ -45,7 +45,10 @@ require __DIR__ . '/../layout/header.php';
                                 <small><?= e($order['phone']) ?></small>
                             </td>
                             <td><?= e(date('d/m/Y H:i', strtotime($order['created_at']))) ?></td>
-                            <td><b><?= money($order['total_amount']) ?></b></td>
+                            <td>
+                                <b><?= money($order['total_amount']) ?></b>
+                                <small>Hoa hồng <?= money($order['commission']) ?></small>
+                            </td>
                             <td>
                                 <span class="status-badge status-<?= e($order['status']) ?>">
                                     <?= e($labels[$order['status']] ?? ($order['status'] !== '' ? $order['status'] : 'Chưa xác định')) ?>

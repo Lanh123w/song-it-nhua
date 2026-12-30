@@ -75,7 +75,18 @@ class Order
     public function all(): array
     {
         return $this->db
-            ->query('SELECT * FROM orders ORDER BY created_at DESC, id DESC')
+            ->query(
+                "SELECT o.*,
+                        CASE WHEN o.status = 'cancelled' THEN 0
+                             ELSE COALESCE(c.earned, 0) END AS commission
+                 FROM orders o
+                 LEFT JOIN (
+                     SELECT order_id, SUM(ROUND(subtotal * commission_rate / 100, 0)) AS earned
+                     FROM order_details
+                     GROUP BY order_id
+                 ) c ON c.order_id = o.id
+                 ORDER BY o.created_at DESC, o.id DESC"
+            )
             ->fetchAll();
     }
 
@@ -100,7 +111,10 @@ class Order
         }
 
         $details = $this->db->prepare(
-            'SELECT * FROM order_details WHERE order_id = ? ORDER BY id'
+            'SELECT d.*, ROUND(d.subtotal * d.commission_rate / 100, 0) AS commission
+             FROM order_details d
+             WHERE d.order_id = ?
+             ORDER BY d.id'
         );
         $details->execute([$id]);
         $order['items'] = $details->fetchAll();

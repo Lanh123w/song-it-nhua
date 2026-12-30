@@ -41,7 +41,7 @@ $stages = [
     <?php endif; ?>
     <?php foreach ($orders as $id => $order): ?>
         <article class="commission-row">
-            <details>
+            <details id="commission-<?= (int) $id ?>">
                 <summary>
                     <span>#<?= (int) $id ?> · <?= e($order['name']) ?>
                         <small><?= e(date('d/m/Y H:i', strtotime($order['date']))) ?></small>
