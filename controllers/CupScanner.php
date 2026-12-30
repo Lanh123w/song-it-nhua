@@ -42,25 +42,20 @@ if (!$desktop && !in_array($operation, ['pair', 'send'], true)) {
 $expired = ['message' => 'Kết nối đã hết hạn hoặc mã đã dùng. Hãy ghép nối lại.'];
 try {
     if ($operation === 'open') {
-        $pdo->exec("CREATE TABLE IF NOT EXISTS cup_scanners (
-            owner_hash CHAR(64) PRIMARY KEY,
-            channel CHAR(32) NOT NULL UNIQUE,
-            secret_hash CHAR(64) NOT NULL,
-            paired TINYINT NOT NULL DEFAULT 0,
-            expires BIGINT NOT NULL,
-            scan_code CHAR(12) NULL,
-            revision BIGINT NOT NULL DEFAULT 0
-        )");
-        $pdo->exec('DELETE FROM cup_scanners WHERE expires <= UNIX_TIMESTAMP()');
         $channel = bin2hex(random_bytes(16));
         $secret = bin2hex(random_bytes(24));
         $statement = $pdo->prepare(
-            'INSERT INTO cup_scanners (owner_hash, channel, secret_hash, expires)
+            'INSERT INTO cup_scanners (owner_hash, `channel`, secret_hash, expires)
              VALUES (?, ?, ?, UNIX_TIMESTAMP()+120)
-             ON DUPLICATE KEY UPDATE channel=VALUES(channel), secret_hash=VALUES(secret_hash),
-                expires=VALUES(expires), paired=0, scan_code=NULL, revision=0'
+             ON DUPLICATE KEY UPDATE `channel`=VALUES(`channel`), secret_hash=VALUES(secret_hash),
+                expires=VALUES(expires), paired=0, scan_code=NULL, `revision`=0'
         );
         $statement->execute([$owner, $channel, hash('sha256', $secret)]);
+        try {
+            $pdo->exec('DELETE FROM cup_scanners WHERE expires <= UNIX_TIMESTAMP() LIMIT 100');
+        } catch (PDOException $cleanupError) {
+            error_log('Scanner cleanup SQLSTATE ' . $cleanupError->getCode());
+        }
         scannerReply(compact('channel', 'secret'));
     }
 
@@ -71,8 +66,8 @@ try {
 
     if ($operation === 'poll') {
         $statement = $pdo->prepare(
-            'SELECT paired, revision, scan_code FROM cup_scanners
-             WHERE channel=? AND owner_hash=? AND expires>UNIX_TIMESTAMP()'
+            'SELECT paired, `revision`, scan_code FROM cup_scanners
+             WHERE `channel`=? AND owner_hash=? AND expires>UNIX_TIMESTAMP()'
         );
         $statement->execute([$channel, $owner]);
         $row = $statement->fetch();
@@ -83,7 +78,7 @@ try {
     }
 
     if ($operation === 'close') {
-        $statement = $pdo->prepare('DELETE FROM cup_scanners WHERE channel=? AND owner_hash=?');
+        $statement = $pdo->prepare('DELETE FROM cup_scanners WHERE `channel`=? AND owner_hash=?');
         $statement->execute([$channel, $owner]);
         scannerReply(['closed' => true]);
     }
@@ -93,7 +88,7 @@ try {
         $secret = bin2hex(random_bytes(24));
         $statement = $pdo->prepare(
             'UPDATE cup_scanners SET paired=1, secret_hash=?, expires=UNIX_TIMESTAMP()+3600
-             WHERE channel=? AND secret_hash=? AND paired=0 AND expires>UNIX_TIMESTAMP()'
+             WHERE `channel`=? AND secret_hash=? AND paired=0 AND expires>UNIX_TIMESTAMP()'
         );
         $statement->execute([hash('sha256', $secret), $channel, $hash]);
         if (!$statement->rowCount()) {
@@ -105,8 +100,8 @@ try {
     $code = scannerField('code');
     if ($operation === 'send' && preg_match('/^[A-F0-9]{12}$/D', $code)) {
         $statement = $pdo->prepare(
-            'UPDATE cup_scanners SET scan_code=?, revision=revision+1
-             WHERE channel=? AND secret_hash=? AND paired=1 AND expires>UNIX_TIMESTAMP()'
+            'UPDATE cup_scanners SET scan_code=?, `revision`=`revision`+1
+             WHERE `channel`=? AND secret_hash=? AND paired=1 AND expires>UNIX_TIMESTAMP()'
         );
         $statement->execute([$code, $channel, $hash]);
         if (!$statement->rowCount()) {
@@ -116,6 +111,6 @@ try {
     }
     scannerReply(['message' => 'Mã không hợp lệ.'], 400);
 } catch (PDOException $error) {
-    error_log('Cup scanner SQLSTATE ' . $error->getCode());
+    error_log(sprintf('Cup scanner %s SQLSTATE %s driver %d', $operation, $error->getCode(), $error->errorInfo[1] ?? 0));
     scannerReply(['message' => 'Quầy tạm thời mất kết nối. Vui lòng thử lại.'], 503);
 }
