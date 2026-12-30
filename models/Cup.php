@@ -33,6 +33,33 @@ final class Cup
         )->fetchAll();
     }
 
+    public function borrowerForToken(string $token, int $station, string $operation): ?array
+    {
+        if ($operation === 'issue') {
+            return $this->query(
+                "SELECT a.fullname, a.student_id, a.phone
+                 FROM eco_loans l
+                 JOIN account a ON a.id = l.member
+                 WHERE l.token = ? AND l.origin = ? AND l.issued IS NULL AND l.returned IS NULL
+                 LIMIT 1",
+                [$token, $station]
+            )->fetch() ?: null;
+        }
+
+        if ($operation === 'return') {
+            return $this->query(
+                "SELECT a.fullname, a.student_id, a.phone
+                 FROM eco_loans l
+                 JOIN account a ON a.id = l.member
+                 WHERE l.token = ? AND l.issued IS NOT NULL AND l.returned IS NULL
+                 LIMIT 1",
+                [$token]
+            )->fetch() ?: null;
+        }
+
+        return null;
+    }
+
     public function rewards(int $user): array
     {
         return $this->query('SELECT * FROM eco_rewards WHERE member=? ORDER BY redeemed IS NULL DESC, earned DESC LIMIT 20', [$user])->fetchAll();
@@ -49,7 +76,7 @@ final class Cup
         $this->db->beginTransaction();
         try {
             $role = $this->query('SELECT role FROM account WHERE id=? FOR UPDATE', [$user])->fetchColumn();
-            if ($role === 'user' && in_array($op, ['borrow','cancel'], true)) {
+            if ($role === 'user' && in_array($op, ['borrow','cancel','reset-token'], true)) {
                 $result = $this->request($user, $op, $station, $token);
             } elseif ($role === 'admin') {
                 $result = $this->counter($user, $op, $station, $token, $cup, $version, $borrowerName, $studentId, $borrowerPhone);
@@ -66,6 +93,17 @@ final class Cup
 
     private function request(int $user, string $op, int $station, string $token): string
     {
+        if ($op === 'reset-token') {
+            $loan = $this->query(
+                'SELECT id FROM eco_loans WHERE member=? AND token=? AND returned IS NULL FOR UPDATE',
+                [$user, $token]
+            )->fetch();
+            if (!$loan) throw new DomainException('Chỉ có thể cấp lại mã cho yêu cầu đang chờ nhận cốc.');
+
+            $newToken = strtoupper(bin2hex(random_bytes(6)));
+            $this->query('UPDATE eco_loans SET token=? WHERE id=?', [$newToken, $loan['id']]);
+            return 'Đã cấp mã mượn mới. Mã cũ không còn sử dụng được.';
+        }
         if ($op === 'cancel') {
             $st = $this->query('DELETE FROM eco_loans WHERE member=? AND token=? AND issued IS NULL', [$user,$token]);
             if (!$st->rowCount()) throw new DomainException('Không thể hủy lượt này.');
@@ -93,12 +131,19 @@ final class Cup
             if (!$st->rowCount()) throw new DomainException('Trạng thái cốc đã thay đổi.');
             return "Cốc $cup đã sẵn sàng cho lượt mượn tiếp theo.";
         }
-        $loan = $this->query('SELECT * FROM eco_loans WHERE token=? AND returned IS NULL FOR UPDATE', [$token])->fetch();
+        $loan = $this->query(
+            'SELECT l.*, a.fullname AS profile_fullname, a.student_id AS profile_student_id, a.phone AS profile_phone
+             FROM eco_loans l
+             JOIN account a ON a.id = l.member
+             WHERE l.token=? AND l.returned IS NULL
+             FOR UPDATE',
+            [$token]
+        )->fetch();
         if (!$loan) throw new DomainException('Mã mượn không đúng hoặc lượt này đã kết thúc.');
         if ($op === 'issue' && !$loan['issued'] && (int)$loan['origin'] === $station) {
-            $borrowerName = trim($borrowerName);
-            $studentId = strtoupper(trim($studentId));
-            $borrowerPhone = trim($borrowerPhone);
+            $borrowerName = trim($borrowerName) ?: trim((string) $loan['profile_fullname']);
+            $studentId = strtoupper(trim($studentId) ?: trim((string) ($loan['profile_student_id'] ?? '')));
+            $borrowerPhone = trim($borrowerPhone) ?: trim((string) ($loan['profile_phone'] ?? ''));
             if ($borrowerName === '' || mb_strlen($borrowerName) > 120) {
                 throw new DomainException('Nhập họ tên người mượn (tối đa 120 ký tự).');
             }
@@ -108,6 +153,14 @@ final class Cup
             if (!preg_match('/^\\d{10}$/', $borrowerPhone)) {
                 throw new DomainException('Số điện thoại người mượn phải gồm đúng 10 chữ số.');
             }
+            $this->query(
+                "UPDATE account
+                 SET fullname=IF(fullname IS NULL OR TRIM(fullname)='',?,fullname),
+                     student_id=IF(student_id IS NULL OR TRIM(student_id)='',?,student_id),
+                     phone=IF(phone IS NULL OR TRIM(phone)='',?,phone)
+                 WHERE id=?",
+                [$borrowerName, $studentId, $borrowerPhone, $loan['member']]
+            );
             $st = $this->query("UPDATE eco_cups SET state='out',version=version+1 WHERE code=? AND station=? AND state='clean'", [$cup,$station]);
             if (!$st->rowCount()) throw new DomainException('Chọn cốc sạch tại đúng quầy mượn.');
             $this->query('UPDATE eco_loans SET issued=NOW(),issued_by=?,cup=?,borrower_name=?,student_id=?,borrower_phone=? WHERE id=?', [$staff,$cup,$borrowerName,$studentId,$borrowerPhone,$loan['id']]);

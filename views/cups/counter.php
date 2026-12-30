@@ -10,7 +10,8 @@
         </select></label>
         <label>Mã của sinh viên<input name="token" maxlength="12" pattern="[a-fA-F0-9]{12}" required autocomplete="off" placeholder="Quét QR hoặc nhập 12 ký tự"></label>
         <button type="button" class="plain" id="scan">Quét mã QR</button>
-        <video muted playsinline hidden></video><p role="status" id="scan-status"></p>
+        <p class="cup-camera-help">Dùng điện thoại: mở trang quầy này qua HTTPS, bấm Quét mã QR và cho phép camera. Không cần máy quét rời.</p>
+        <video muted playsinline hidden aria-label="Camera quét mã QR"></video><p role="status" id="scan-status" aria-live="polite"></p>
         <fieldset id="borrower-fields">
             <legend>Thông tin người mượn</legend>
             <label>Họ tên<input name="borrower_name" maxlength="120" autocomplete="name" required></label>

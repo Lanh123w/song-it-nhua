@@ -17,6 +17,8 @@
     const video = form.querySelector('video');
     const scan = form.querySelector('#scan');
     const status = form.querySelector('#scan-status');
+    let lookupSequence = 0;
+    let lookupTimer = null;
     function update() {
         cup.value = '';
         cup.disabled = document.querySelector('#pick-cup').hidden = op.value === 'redeem';
@@ -30,7 +32,10 @@
         }
         document.querySelector('#confirm-cup').textContent = 'Xác nhận ' + op.selectedOptions[0].textContent.toLowerCase();
     }
-    op.onchange = update;
+    op.onchange = () => {
+        update();
+        if (/^[A-F0-9]{12}$/i.test(token.value.trim())) lookupBorrower();
+    };
     update();
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', {willReadFrequently:true});
@@ -40,6 +45,57 @@
         video.hidden = true;
         scan.textContent = 'Quét mã QR';
     }
+
+    async function lookupBorrower() {
+        const code = token.value.trim().toUpperCase();
+        const sequence = ++lookupSequence;
+        if (!/^[A-F0-9]{12}$/.test(code)) {
+            borrowerName.value = '';
+            studentId.value = '';
+            borrowerPhone.value = '';
+            status.textContent = '';
+            return;
+        }
+
+        token.value = code;
+        if (!['issue', 'return'].includes(op.value)) {
+            status.textContent = 'Đã đọc mã. Kiểm tra thao tác rồi xác nhận.';
+            return;
+        }
+        status.textContent = 'Đang tìm hồ sơ sinh viên…';
+        borrowerName.value = '';
+        studentId.value = '';
+        borrowerPhone.value = '';
+
+        const place = new URLSearchParams(location.search).get('place') === '2' ? '2' : '1';
+        const params = new URLSearchParams({action:'cup-borrower', place, token:code, op:op.value});
+        try {
+            const response = await fetch(`index.php?${params}`, {
+                credentials:'same-origin',
+                cache:'no-store',
+                headers:{Accept:'application/json'}
+            });
+            const profile = await response.json();
+            if (sequence !== lookupSequence || token.value !== code) return;
+            if (!response.ok) throw new Error(profile.message || 'Không tìm thấy lượt mượn này.');
+
+            borrowerName.value = profile.fullname || '';
+            studentId.value = profile.student_id || '';
+            borrowerPhone.value = profile.phone || '';
+            status.textContent = profile.complete
+                ? `Đã tìm thấy hồ sơ: ${profile.fullname} · MSSV ${profile.student_id}. Kiểm tra thông tin trước khi giao cốc.`
+                : 'Hồ sơ còn thiếu thông tin. Nhân viên nhập các mục còn trống để lưu vào tài khoản.';
+        } catch (error) {
+            if (sequence !== lookupSequence) return;
+            status.textContent = error.message || 'Chưa tra được hồ sơ. Kiểm tra mã rồi thử lại.';
+        }
+    }
+
+    token.addEventListener('input', () => {
+        clearTimeout(lookupTimer);
+        lookupTimer = setTimeout(lookupBorrower, 120);
+    });
+
     function read() {
         if (!video.srcObject) return;
         if (video.readyState >= 2 && video.videoWidth) {
@@ -50,8 +106,8 @@
             const result = jsQR(frame.data,frame.width,frame.height);
             if (result && /^[A-F0-9]{12}$/i.test(result.data)) {
                 token.value = result.data;
-                status.textContent = 'Đã đọc mã. Kiểm tra trước khi xác nhận.';
                 stop();
+                token.dispatchEvent(new Event('input', {bubbles:true}));
                 return;
             }
         }
@@ -62,14 +118,20 @@
         status.textContent = '';
         scan.disabled = true;
         try {
-            video.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:640}}});
+            if (!navigator.mediaDevices?.getUserMedia) {
+                throw new Error('Trình duyệt này chưa hỗ trợ camera. Hãy mở trang bằng Safari hoặc Chrome qua HTTPS.');
+            }
+            video.srcObject = await navigator.mediaDevices.getUserMedia({
+                audio:false,
+                video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}
+            });
             video.hidden = false;
             scan.textContent = 'Dừng quét';
             await video.play();
             read();
-        } catch {
+        } catch (error) {
             stop();
-            status.textContent = 'Không mở được camera. Hãy nhập mã bằng tay.';
+            status.textContent = error.message || 'Không mở được camera. Hãy cấp quyền camera cho trang này hoặc nhập mã bằng tay.';
         } finally { scan.disabled = false; }
     };
     window.addEventListener('pagehide',stop);

@@ -47,6 +47,7 @@ function cupQr(string $value): void { ?>
             <h2><?= $active['issued']?'Đang mượn cốc '.e($active['cup']):'Chờ nhận cốc' ?></h2>
             <p><?= $active['issued']?'Đưa cốc và mã này cho nhân viên tại một trong hai quầy để trả cốc và nhận điểm.':'Đưa mã cho nhân viên tại quầy đã chọn. Muốn đổi quầy, hãy hủy mã rồi tạo lại.' ?></p>
             <?php cupQr($active['token']) ?>
+            <form action="<?= e($url) ?>" method="post"><?php cupFields('reset-token',$active['token']) ?><button class="plain">Mất mã? Cấp lại mã mượn</button></form>
             <?php if (!$active['issued']): ?>
             <form action="<?= e($url) ?>" method="post"><?php cupFields('cancel',$active['token']) ?><button class="plain">Hủy yêu cầu</button></form>
             <?php endif ?>

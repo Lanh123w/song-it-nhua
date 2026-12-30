@@ -19,6 +19,11 @@ if ($action === 'cups') {
     exit;
 }
 
+if ($action === 'cup-borrower') {
+    require_once __DIR__ . '/controllers/CupController.php';
+    (new CupController(new Cup($pdo)))->lookupBorrower();
+}
+
 if ($action === 'api') {
     require_once __DIR__ . '/controllers/Api.php';
     (new Api($pdo))->handle();
@@ -59,6 +64,7 @@ $accountRoutes = [
     'login' => 'login',
     'logout' => 'logout',
     'purchase-history' => 'purchaseHistory',
+    'profile' => 'profile',
     'my-order' => 'orderDetail',
     'my-order-status' => 'orderStatus',
 ];

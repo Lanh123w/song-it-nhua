@@ -23,6 +23,16 @@
                 autocomplete="name" value="<?= e($form['fullname'] ?? '') ?>">
         </label>
         <label>
+            MSSV <small>(có thể bổ sung sau)</small>
+            <input name="student_id" maxlength="40" autocomplete="off"
+                value="<?= e($form['student_id'] ?? '') ?>">
+        </label>
+        <label>
+            Số điện thoại <small>(có thể bổ sung sau)</small>
+            <input name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10"
+                autocomplete="tel-national" placeholder="10 chữ số" value="<?= e($form['phone'] ?? '') ?>">
+        </label>
+        <label>
             Mật khẩu
             <input type="password" name="password" required minlength="8" maxlength="255"
                 autocomplete="new-password">

@@ -50,10 +50,14 @@ class AccountController
 
         $usernameInput = $_POST['username'] ?? '';
         $fullnameInput = $_POST['fullname'] ?? '';
+        $studentIdInput = $_POST['student_id'] ?? '';
+        $phoneInput = $_POST['phone'] ?? '';
         $passwordInput = $_POST['password'] ?? '';
         $confirmationInput = $_POST['password_confirmation'] ?? '';
         $username = is_string($usernameInput) ? trim($usernameInput) : '';
         $fullname = is_string($fullnameInput) ? trim($fullnameInput) : '';
+        $studentId = is_string($studentIdInput) ? strtoupper(trim($studentIdInput)) : '';
+        $phone = is_string($phoneInput) ? trim($phoneInput) : '';
         $password = is_string($passwordInput) ? $passwordInput : '';
         $passwordConfirmation = is_string($confirmationInput) ? $confirmationInput : '';
         $errors = [];
@@ -63,6 +67,12 @@ class AccountController
         }
         if (mb_strlen($fullname) < 2 || mb_strlen($fullname) > 120) {
             $errors[] = 'Họ tên cần có từ 2 đến 120 ký tự.';
+        }
+        if ($studentId !== '' && (mb_strlen($studentId) < 4 || mb_strlen($studentId) > 40)) {
+            $errors[] = 'MSSV cần có từ 4 đến 40 ký tự.';
+        }
+        if ($phone !== '' && !preg_match('/^\\d{10}$/', $phone)) {
+            $errors[] = 'Số điện thoại cần gồm đúng 10 chữ số.';
         }
         if (strlen($password) < 8 || strlen($password) > 255) {
             $errors[] = 'Mật khẩu cần có từ 8 đến 255 ký tự.';
@@ -81,12 +91,14 @@ class AccountController
             $_SESSION['account_form'] = [
                 'username' => $username,
                 'fullname' => $fullname,
+                'student_id' => $studentId,
+                'phone' => $phone,
             ];
             $this->redirect('index.php?action=register');
         }
 
         try {
-            $userModel->create($username, $fullname, $password);
+            $userModel->create($username, $fullname, $password, $studentId ?: null, $phone ?: null);
         } catch (PDOException $exception) {
             if ($exception->getCode() !== '23000') {
                 throw $exception;
@@ -96,6 +108,8 @@ class AccountController
             $_SESSION['account_form'] = [
                 'username' => $username,
                 'fullname' => $fullname,
+                'student_id' => $studentId,
+                'phone' => $phone,
             ];
             $this->redirect('index.php?action=register');
         }
@@ -176,6 +190,74 @@ class AccountController
             'text' => 'Bạn đã đăng xuất.',
         ];
         $this->redirect('index.php');
+    }
+
+    public function profile(): void
+    {
+        if (!SessionHelper::isLoggedIn()) {
+            $_SESSION['redirect_after_login'] = 'index.php?action=profile';
+            $this->redirect('index.php?action=login');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->saveProfile();
+            return;
+        }
+
+        $profile = (new User($this->db))->findById((int) SessionHelper::user()['id']);
+        if (!$profile) {
+            SessionHelper::logout();
+            $this->redirect('index.php?action=login');
+        }
+
+        $pageTitle = 'Hồ sơ sinh viên';
+        $errors = $_SESSION['profile_errors'] ?? [];
+        $form = $_SESSION['profile_form'] ?? $profile;
+        unset($_SESSION['profile_errors'], $_SESSION['profile_form']);
+        require __DIR__ . '/../views/account/profile.php';
+    }
+
+    private function saveProfile(): void
+    {
+        $this->verifyCsrf();
+        $userId = (int) SessionHelper::user()['id'];
+        $fullnameInput = $_POST['fullname'] ?? '';
+        $studentIdInput = $_POST['student_id'] ?? '';
+        $phoneInput = $_POST['phone'] ?? '';
+        $fullname = is_string($fullnameInput) ? trim($fullnameInput) : '';
+        $studentId = is_string($studentIdInput) ? strtoupper(trim($studentIdInput)) : '';
+        $phone = is_string($phoneInput) ? trim($phoneInput) : '';
+        $errors = [];
+
+        if (mb_strlen($fullname) < 2 || mb_strlen($fullname) > 120) {
+            $errors[] = 'Họ tên cần có từ 2 đến 120 ký tự.';
+        }
+        if (mb_strlen($studentId) < 4 || mb_strlen($studentId) > 40) {
+            $errors[] = 'MSSV cần có từ 4 đến 40 ký tự.';
+        }
+        if (!preg_match('/^\\d{10}$/', $phone)) {
+            $errors[] = 'Số điện thoại cần gồm đúng 10 chữ số.';
+        }
+
+        if ($errors) {
+            $_SESSION['profile_errors'] = $errors;
+            $_SESSION['profile_form'] = [
+                'fullname' => $fullname,
+                'student_id' => $studentId,
+                'phone' => $phone,
+            ];
+            $this->redirect('index.php?action=profile');
+        }
+
+        (new User($this->db))->updateProfile($userId, $fullname, $studentId, $phone);
+        $_SESSION['user']['fullname'] = $fullname;
+        $_SESSION['user']['student_id'] = $studentId;
+        $_SESSION['user']['phone'] = $phone;
+        $_SESSION['flash'] = [
+            'type' => 'success',
+            'text' => 'Đã lưu hồ sơ sinh viên. Nhân viên sẽ thấy thông tin khi quét mã mượn.',
+        ];
+        $this->redirect('index.php?action=profile');
     }
 
     public function purchaseHistory(): void

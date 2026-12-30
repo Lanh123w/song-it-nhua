@@ -82,6 +82,7 @@ function csrf(): string
         <div class="account-links">
             <?php if ($currentUser): ?>
                 <span class="account-greeting">Chào, <?= e($currentUser['fullname'] ?? $currentUser['username'] ?? '') ?></span>
+                <a href="index.php?action=profile">Hồ sơ sinh viên</a>
                 <a href="index.php?action=purchase-history">Lịch sử mua hàng</a>
                 <form method="post" action="index.php?action=logout">
                     <input type="hidden" name="csrf_token" value="<?= csrf() ?>">

@@ -30,6 +30,8 @@ class SessionHelper
             'id' => (int) $user['id'],
             'username' => (string) $user['username'],
             'fullname' => (string) $user['fullname'],
+            'student_id' => (string) ($user['student_id'] ?? ''),
+            'phone' => (string) ($user['phone'] ?? ''),
             'role' => (string) $user['role'],
         ];
     }

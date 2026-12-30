@@ -1,5 +1,9 @@
 USE song_it_nhua;
 
+ALTER TABLE `account`
+    ADD COLUMN IF NOT EXISTS student_id VARCHAR(40) NULL,
+    ADD COLUMN IF NOT EXISTS phone CHAR(10) NULL;
+
 ALTER TABLE eco_loans
     ADD COLUMN IF NOT EXISTS borrower_name VARCHAR(120) NULL,
     ADD COLUMN IF NOT EXISTS student_id VARCHAR(40) NULL,
