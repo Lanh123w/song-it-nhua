@@ -171,7 +171,8 @@ class AccountController
             'type' => 'success',
             'text' => 'Chào mừng ' . $user['fullname'] . ' quay lại.',
         ];
-        $destination = $_SESSION['redirect_after_login'] ?? 'index.php';
+        $destination = $_SESSION['redirect_after_login']
+            ?? ($user['role'] === 'staff' ? 'index.php?action=cups' : 'index.php');
         unset($_SESSION['redirect_after_login']);
         $this->redirect($destination);
     }
@@ -210,7 +211,7 @@ class AccountController
             $this->redirect('index.php?action=login');
         }
 
-        $pageTitle = 'Hồ sơ sinh viên';
+        $pageTitle = SessionHelper::canOperateCounter() ? 'Hồ sơ cá nhân' : 'Hồ sơ sinh viên';
         $errors = $_SESSION['profile_errors'] ?? [];
         $form = $_SESSION['profile_form'] ?? $profile;
         unset($_SESSION['profile_errors'], $_SESSION['profile_form']);
@@ -232,7 +233,8 @@ class AccountController
         if (mb_strlen($fullname) < 2 || mb_strlen($fullname) > 120) {
             $errors[] = 'Họ tên cần có từ 2 đến 120 ký tự.';
         }
-        if (mb_strlen($studentId) < 4 || mb_strlen($studentId) > 40) {
+        if ((!SessionHelper::canOperateCounter() || $studentId !== '')
+            && (mb_strlen($studentId) < 4 || mb_strlen($studentId) > 40)) {
             $errors[] = 'MSSV cần có từ 4 đến 40 ký tự.';
         }
         if (!preg_match('/^\\d{10}$/', $phone)) {
@@ -255,7 +257,7 @@ class AccountController
         $_SESSION['user']['phone'] = $phone;
         $_SESSION['flash'] = [
             'type' => 'success',
-            'text' => 'Đã lưu hồ sơ sinh viên. Nhân viên sẽ thấy thông tin khi quét mã mượn.',
+            'text' => 'Đã lưu thông tin hồ sơ.',
         ];
         $this->redirect('index.php?action=profile');
     }
@@ -328,5 +330,50 @@ class AccountController
     {
         header('Location: ' . $url);
         exit;
+    }
+
+    public function accounts(): void
+    {
+        if (!SessionHelper::isAdmin()) {
+            http_response_code(403);
+            $pageTitle = 'Không có quyền truy cập';
+            require __DIR__ . '/../views/errors/403.php';
+            return;
+        }
+        $users = new User($this->db);
+        $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '';
+        $role = is_string($_GET['role'] ?? null) ? $_GET['role'] : '';
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $link = static fn(int $number): string => 'index.php?' . http_build_query([
+            'action' => 'accounts', 'q' => $search, 'role' => $role, 'page' => $number,
+        ]);
+        $actor = (int) SessionHelper::user()['id'];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verifyCsrf();
+            $field = static fn(string $key): string => is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
+            try {
+                $message = $users->manage(
+                    $actor,
+                    (int) $field('target_id'),
+                    $field('expected'),
+                    match ($field('operation')) {
+                        'delete' => 'delete',
+                        'role' => isset(User::ROLES[$field('new_role')]) ? $field('new_role') : '',
+                        default => '',
+                    }
+                );
+                $_SESSION['flash'] = ['type' => 'success', 'text' => $message];
+            } catch (DomainException $error) {
+                $_SESSION['flash'] = ['type' => 'error', 'text' => $error->getMessage()];
+            } catch (PDOException $error) {
+                error_log('Account management SQLSTATE ' . $error->getCode());
+                $_SESSION['flash'] = ['type' => 'error', 'text' => 'Chưa lưu được thay đổi. Hãy thử lại.'];
+            }
+            $this->redirect($link($page));
+        }
+        $directory = $users->directory($search, $role, $page);
+        $page = $directory['page'];
+        $pageTitle = 'Quản lý tài khoản';
+        require __DIR__ . '/../views/account/manage.php';
     }
 }

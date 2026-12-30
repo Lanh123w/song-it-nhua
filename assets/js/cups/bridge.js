@@ -23,6 +23,7 @@
         const button = document.querySelector('#connect-phone');
         const output = document.querySelector('#pair-code');
         const status = document.querySelector('#pair-status');
+        const state = document.querySelector('#pair-state');
         const csrf = form.elements.csrf_token.value;
         const storage = key + '-desktop';
         let link = JSON.parse(sessionStorage.getItem(storage));
@@ -32,6 +33,7 @@
         function clear(message) {
             clearTimeout(timer);
             link = null;
+            state.textContent = 'CHƯA KẾT NỐI';
             sessionStorage.removeItem(storage);
             output.replaceChildren();
             button.textContent = 'Kết nối điện thoại';
@@ -53,6 +55,7 @@
                 }
                 if (link !== current) return;
                 if (Number(data.paired)) {
+                    state.textContent = '● ĐÃ KẾT NỐI';
                     output.replaceChildren();
                     status.textContent = 'Đã kết nối · Chọn thao tác, sau đó bấm Quét và gửi trên điện thoại.';
                     if (data.scan_code && Number(data.revision) > current.revision) {
@@ -73,6 +76,7 @@
             } catch (error) {
                 if (signal.aborted || link !== current) return;
                 if (error.expired) return clear(error.message);
+                state.textContent = 'ĐANG KẾT NỐI LẠI';
                 status.textContent = 'Đang kết nối lại…';
             }
             timer = setTimeout(() => poll(current), 900);
@@ -93,7 +97,9 @@
                 const qr = qrcode(0, 'M');
                 qr.addData(new URL(endpoint, location.href).href + '#' + channel + '.' + secret);
                 qr.make();
+                state.textContent = 'CHỜ GHÉP NỐI';
                 output.innerHTML = qr.createSvgTag(5, 20);
+                output.scrollIntoView({block: 'nearest'});
                 status.textContent = 'Dùng camera điện thoại quét mã này trong 2 phút rồi mở liên kết. Phiên dùng được 1 giờ.';
                 link = {channel, revision: 0};
                 sessionStorage.setItem(storage, JSON.stringify(link));
@@ -150,10 +156,15 @@
 
         function captureCode() {
             if (video.readyState < 2 || !video.videoWidth || video.paused) return;
-            const scale = Math.min(1, 1080 / Math.max(video.videoWidth, video.videoHeight));
-            canvas.width = video.videoWidth * scale;
-            canvas.height = video.videoHeight * scale;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const fit = Math.max(video.clientWidth / video.videoWidth, video.clientHeight / video.videoHeight);
+            if (!fit) return;
+            const side = Math.min(video.clientWidth, video.clientHeight) / fit;
+            canvas.width = canvas.height = Math.min(1080, Math.floor(side));
+            ctx.drawImage(
+                video,
+                (video.videoWidth - side) / 2, (video.videoHeight - side) / 2,
+                side, side, 0, 0, canvas.width, canvas.height
+            );
             const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
             return jsQR(frame.data, frame.width, frame.height)?.data?.trim().toUpperCase();
         }

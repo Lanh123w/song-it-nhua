@@ -136,6 +136,8 @@ echo $content;
                 <a href="index.php?action=register">Tạo tài khoản</a>
             <?php endif; ?>
             <?php if (SessionHelper::isAdmin()): ?>
+                <a href="index.php?action=accounts">Quản lý tài khoản</a>
+                <a href="index.php?action=api-demo">API sản phẩm</a>
                 <a href="index.php?action=orders">Quản lý đơn hàng</a>
                 <a href="index.php?action=categories">Quản lý danh mục</a>
             <?php endif; ?>
@@ -160,9 +162,9 @@ echo $content;
 <script src="assets/js/api-demo.js?v=2" defer></script>
 <script src="assets/js/cups/qrcode.js" defer></script>
 <script src="assets/js/cups/jsQR.js" defer></script>
-<script src="assets/js/cups/ui.js?v=3" defer></script>
-<script src="assets/js/cups/bridge.js?v=3" defer></script>
-<script src="assets/js/live.js?v=1" defer></script>
+<script src="assets/js/cups/ui.js?v=4" defer></script>
+<script src="assets/js/cups/bridge.js?v=4" defer></script>
+<script src="assets/js/live.js?v=2" defer></script>
 <script src="assets/js/pixel-pet-chibi.js?v=3" defer></script>
 <script src="assets/js/pixel-pet-bunny.js?v=4" defer></script>
 <script src="assets/js/pixel-pet.js?v=23" defer></script>

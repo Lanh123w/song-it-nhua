@@ -11,6 +11,29 @@ class SessionHelper
         return self::getRole() === 'admin';
     }
 
+    public static function canOperateCounter(): bool
+    {
+        return in_array(self::getRole(), ['staff', 'admin'], true);
+    }
+
+    public static function refreshAccess(PDO $db): void
+    {
+        if (!self::isLoggedIn()) {
+            return;
+        }
+
+        $query = $db->prepare('SELECT role FROM account WHERE id = ? AND deleted_at IS NULL');
+        $query->execute([self::user()['id']]);
+        if ($query->fetchColumn() !== self::getRole()) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+            $_SESSION['flash'] = [
+                'type' => 'error',
+                'text' => 'Quyền truy cập đã thay đổi. Vui lòng đăng nhập lại.',
+            ];
+        }
+    }
+
     public static function getRole(): string
     {
         return $_SESSION['user']['role'] ?? 'guest';

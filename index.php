@@ -9,6 +9,7 @@ session_start(['cookie_secure'=>true,'cookie_httponly'=>true,'cookie_samesite'=>
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/AccountController.php';
 
+SessionHelper::refreshAccess($pdo);
 $controller = new ProductController($pdo);
 $action = $_GET['action'] ?? 'list';
 
@@ -84,6 +85,7 @@ $accountRoutes = [
     'logout' => 'logout',
     'purchase-history' => 'purchaseHistory',
     'profile' => 'profile',
+    'accounts' => 'accounts',
     'my-order' => 'orderDetail',
     'my-order-status' => 'orderStatus',
 ];

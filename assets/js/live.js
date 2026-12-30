@@ -188,6 +188,17 @@
     document.addEventListener('submit', event => {
         const form = event.target;
         if (event.defaultPrevented || form.matches('#api-form, [data-cart-add]')) return;
+        if (form.matches('.role-editor')) {
+            const name = form.dataset.person;
+            const role = form.elements.new_role.selectedOptions[0].textContent.trim();
+            const message = event.submitter?.value === 'delete'
+                ? 'Xóa tài khoản @' + name + '? Hồ sơ và giỏ hàng sẽ bị xóa. Lịch sử giao dịch được giữ lại.'
+                : 'Đổi quyền của @' + name + ' thành ' + role + '? Người dùng sẽ cần đăng nhập lại.';
+            if (!confirm(message)) {
+                event.preventDefault();
+                return;
+            }
+        }
         const url = new URL(form.getAttribute('action') || location.href, location.href);
         if (url.origin !== location.origin || !url.pathname.endsWith('/index.php')) return;
         event.preventDefault();

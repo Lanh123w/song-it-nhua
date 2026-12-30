@@ -9,12 +9,12 @@ function cupQr(string $value): void { ?>
     <div class="cup-qr" data-qr="<?= e($value) ?>"></div>
     <strong class="cup-code"><?= e($value) ?></strong>
 <?php } ?>
-<section class="cups">
+<section class="cups <?= $counterAccess ? 'staff-desk' : '' ?>">
     <div class="cup-intro">
-        <div><small>HUTECH &nbsp; / &nbsp; SỐNG ÍT NHỰA</small>
-        <h1><?= $admin ? 'Quầy mượn trả cốc' : 'Mượn cốc, tích điểm' ?></h1>
-        <p><?= $admin ? 'Chọn quầy đang làm việc trước khi quét mã.' : 'Mượn miễn phí, trả tại một trong hai quầy. Mỗi lần trả cốc được 1 điểm.' ?></p></div>
-        <?php if (!$admin): ?>
+        <div><small><?= $counterAccess ? e(User::ROLES[SessionHelper::getRole()]) : 'HUTECH' ?> &nbsp; / &nbsp; SỐNG ÍT NHỰA</small>
+        <h1><?= $counterAccess ? 'Quầy mượn trả cốc' : 'Mượn cốc, tích điểm' ?></h1>
+        <p><?= $counterAccess ? 'Chọn quầy đang làm việc trước khi quét mã.' : 'Mượn miễn phí, trả tại một trong hai quầy. Mỗi lần trả cốc được 1 điểm.' ?></p></div>
+        <?php if (!$counterAccess): ?>
         <div class="cup-score">
             <b><?= $total%5 ?> / 5 điểm</b>
             <div class="cup-meter"><?php for ($i=0;$i<5;$i++): ?><span class="<?= $i<$total%5?'earned':'' ?>"></span><?php endfor ?></div>
@@ -29,7 +29,7 @@ function cupQr(string $value): void { ?>
         </a>
         <?php endforeach ?>
     </div>
-    <?php if ($admin): require __DIR__.'/counter.php'; else: ?>
+    <?php if ($counterAccess): require __DIR__.'/counter.php'; else: ?>
     <div class="cup-cols">
         <article>
         <?php if (!$active): ?>

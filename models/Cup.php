@@ -75,10 +75,10 @@ final class Cup
         if (!isset(self::PLACES[$station])) throw new DomainException('Hãy chọn quầy.');
         $this->db->beginTransaction();
         try {
-            $role = $this->query('SELECT role FROM account WHERE id=? FOR UPDATE', [$user])->fetchColumn();
+            $role = $this->query('SELECT role FROM account WHERE id=? AND deleted_at IS NULL FOR UPDATE', [$user])->fetchColumn();
             if ($role === 'user' && in_array($op, ['borrow','cancel','reset-token'], true)) {
                 $result = $this->request($user, $op, $station, $token);
-            } elseif ($role === 'admin') {
+            } elseif (in_array($role, ['admin', 'staff'], true)) {
                 $result = $this->counter($user, $op, $station, $token, $cup, $version, $borrowerName, $studentId, $borrowerPhone);
             } else {
                 throw new DomainException('Tài khoản không có quyền thực hiện thao tác này.');

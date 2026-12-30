@@ -49,7 +49,8 @@ function csrf(): string
     <link rel="stylesheet" href="assets/css/responsive.css?v=20261209">
     <link rel="stylesheet" href="assets/css/hero-photo.css?v=1">
     <link rel="stylesheet" href="assets/css/site-layout.css?v=1">
-    <link rel="stylesheet" href="assets/css/cups.css?v=3">
+    <link rel="stylesheet" href="assets/css/cups.css?v=4">
+    <link rel="stylesheet" href="assets/css/desk.css?v=1">
 </head>
 <body>
     <div class="announcement">
@@ -63,10 +64,10 @@ function csrf(): string
         </a>
         <nav class="main-nav" aria-label="Điều hướng chính">
             <a <?= in_array($currentAction, ['list', 'detail'], true) ? 'class="active" aria-current="page"' : '' ?> href="index.php">Sản phẩm</a>
-            <a <?= $currentAction === 'cups' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=cups">Mượn cốc</a>
+            <a <?= $currentAction === 'cups' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=cups"><?= SessionHelper::canOperateCounter() ? 'Quầy cốc' : 'Mượn cốc' ?></a>
             <a href="index.php#about">Về chúng mình</a>
             <?php if (SessionHelper::isAdmin()): ?>
-                <a href="index.php?action=api-demo">API</a>
+                <a href="index.php?action=accounts" <?= $currentAction === 'accounts' ? 'aria-current="page" class="active"' : '' ?>>Tài khoản</a>
                 <a <?= $currentAction === 'orders' ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=orders">Đơn hàng</a>
                 <a <?= in_array($currentAction, ['create', 'edit', 'categories'], true) ? 'class="active" aria-current="page"' : '' ?> href="index.php?action=categories">Quản lý</a>
             <?php endif; ?>
@@ -85,8 +86,8 @@ function csrf(): string
         </a>
         <div class="account-links">
             <?php if ($currentUser): ?>
-                <span class="account-greeting">Chào, <?= e($currentUser['fullname'] ?? $currentUser['username'] ?? '') ?></span>
-                <a href="index.php?action=profile">Hồ sơ sinh viên</a>
+                <span class="account-greeting"><?= e(User::ROLES[SessionHelper::getRole()] ?? "Thành viên") ?> · <?= e($currentUser['fullname'] ?? $currentUser['username'] ?? '') ?></span>
+                <a href="index.php?action=profile"><?= SessionHelper::canOperateCounter() ? 'Hồ sơ' : 'Hồ sơ sinh viên' ?></a>
                 <a href="index.php?action=purchase-history">Lịch sử mua hàng</a>
                 <form method="post" action="index.php?action=logout">
                     <input type="hidden" name="csrf_token" value="<?= csrf() ?>">

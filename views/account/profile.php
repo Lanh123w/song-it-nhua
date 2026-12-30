@@ -2,10 +2,15 @@
 
 <section class="form-page auth-page profile-page">
     <a class="back-link" href="index.php">← Quay lại cửa hàng</a>
+    <?php if (SessionHelper::canOperateCounter()): ?>
+        <span class="eyebrow"><?= e(User::ROLES[SessionHelper::getRole()]) ?></span>
+        <h1>Hồ sơ <em>cá nhân</em></h1>
+    <?php else: ?>
     <span class="eyebrow">THÔNG TIN MƯỢN CỐC</span>
     <h1>Hồ sơ <em>sinh viên</em></h1>
     <p class="profile-intro">Thông tin này giúp nhân viên nhận diện bạn nhanh khi quét mã mượn cốc.</p>
 
+    <?php endif ?>
     <form class="checkout-form" method="post" action="index.php?action=profile">
         <input type="hidden" name="csrf_token" value="<?= csrf() ?>">
         <?php foreach ($errors as $error): ?>
@@ -22,8 +27,8 @@
                 value="<?= e($form['fullname'] ?? '') ?>">
         </label>
         <label>
-            MSSV
-            <input name="student_id" required minlength="4" maxlength="40" autocomplete="off"
+            MSSV <?= SessionHelper::canOperateCounter() ? '(nếu có)' : '' ?>
+            <input name="student_id" <?= SessionHelper::canOperateCounter() ? '' : 'required' ?> minlength="4" maxlength="40" autocomplete="off"
                 value="<?= e($form['student_id'] ?? '') ?>">
         </label>
         <label>

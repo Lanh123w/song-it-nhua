@@ -30,7 +30,7 @@ function scannerField(string $name): string
 
 $operation = scannerField('operation');
 $owner = hash('sha256', session_id());
-$desktop = SessionHelper::isAdmin()
+$desktop = SessionHelper::canOperateCounter()
     && !empty($_SESSION['csrf_token'])
     && hash_equals($_SESSION['csrf_token'], scannerField('csrf'));
 session_abort();

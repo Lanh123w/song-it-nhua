@@ -53,6 +53,15 @@ document.addEventListener('page:mount', ({detail: {signal}}) => {
         token.dispatchEvent(new Event('input'));
         update();
     });
+    const actions = form.querySelectorAll('[data-op]');
+    actions.forEach(button => {
+        button.onclick = () => {
+            if (op.value === button.dataset.op) return;
+            op.value = button.dataset.op;
+            actions.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+            op.dispatchEvent(new Event('change'));
+        };
+    });
     op.onchange = () => {
         clearTimeout(lookupTimer);
         update();
@@ -65,7 +74,7 @@ document.addEventListener('page:mount', ({detail: {signal}}) => {
         video.srcObject?.getTracks().forEach(track => track.stop());
         video.srcObject = null;
         video.hidden = true;
-        scan.textContent = 'Quét bằng camera máy này';
+        scan.textContent = 'Mở camera';
     }
 
     async function lookupBorrower() {

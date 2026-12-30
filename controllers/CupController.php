@@ -9,7 +9,7 @@ final class CupController
     {
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store, private');
-        if (!SessionHelper::isAdmin()) {
+        if (!SessionHelper::canOperateCounter()) {
             $this->jsonResponse(['message' => 'Chỉ nhân viên mới được tra cứu mã mượn.'], 403);
         }
 
@@ -35,7 +35,7 @@ final class CupController
     public function handle(): void
     {
         $id = (int)(SessionHelper::user()['id'] ?? 0);
-        $admin = SessionHelper::isAdmin();
+        $counterAccess = SessionHelper::canOperateCounter();
         $place = (int)($_GET['place'] ?? 1);
         if (!isset(Cup::PLACES[$place])) $place = 1;
         $url = 'index.php?action=cups&place='.$place;
@@ -75,12 +75,12 @@ final class CupController
         $stock = $this->model->inventory();
         $available = [1=>0,2=>0];
         foreach ($stock as $item) if ($item['state']==='clean') $available[$item['station']]++;
-        $loans = $id ? $this->model->loans($id,$admin) : [];
-        $loanHistory = $admin ? $this->model->loanHistory() : [];
+        $loans = $id ? $this->model->loans($id,$counterAccess) : [];
+        $loanHistory = $counterAccess ? $this->model->loanHistory() : [];
         $active = isset($loans[0]) && !$loans[0]['returned'] ? $loans[0] : null;
-        $total = $id && !$admin ? $this->model->total($id) : 0;
-        $rewards = $id && !$admin ? $this->model->rewards($id) : [];
-        $pageTitle = $admin ? 'Quầy mượn trả cốc' : 'Mượn cốc';
+        $total = $id && !$counterAccess ? $this->model->total($id) : 0;
+        $rewards = $id && !$counterAccess ? $this->model->rewards($id) : [];
+        $pageTitle = $counterAccess ? 'Quầy mượn trả cốc' : 'Mượn cốc';
         require __DIR__.'/../views/cups/index.php';
     }
 
