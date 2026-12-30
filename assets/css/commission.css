@@ -23,7 +23,7 @@
     padding: clamp(14px, 2vw, 26px);
 }
 
-.commission-totals > div:first-child {
+.commission-totals > div.series-received {
     background: #07685c;
     color: white;
 }
@@ -99,5 +99,140 @@
 
     .commission-row summary::after {
         text-align: right;
+    }
+}
+
+.commission-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 14px;
+}
+
+.commission-filters label {
+    display: grid;
+    flex: 1 1 155px;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.commission-filters :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0 10px;
+    color: inherit;
+    background: white;
+    border: 1px solid #cbded6;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.commission-filters .button,
+.commission-filters .text-link {
+    display: inline-flex;
+    align-items: center;
+    height: 46px;
+    min-height: 46px;
+}
+
+.commission-totals > div:only-child {
+    grid-column: 1 / -1;
+}
+
+.commission-chart {
+    background: white;
+    border: 1px solid #d7e6dc;
+    border-radius: 18px;
+    margin: 20px 0 36px;
+    padding: clamp(14px, 2vw, 28px);
+}
+
+.commission-chart p {
+    margin: 10px 0;
+    font-size: 14px;
+    color: #506b65;
+}
+
+.commission-bars {
+    max-height: 450px;
+    overflow-y: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.commission-period {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) minmax(120px, auto);
+    gap: 10px;
+    align-items: center;
+    padding: 16px 0;
+    border-top: 1px solid #e0ebe3;
+}
+
+.commission-period strong {
+    text-align: right;
+}
+
+.series-received {
+    --series: #08796b;
+}
+
+.series-due {
+    --series: #df921d;
+}
+
+.series-pending {
+    --series: #2284d7;
+}
+
+.commission-track {
+    display: flex;
+    height: 22px;
+    background: #eef4f1;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.commission-track span {
+    background: var(--series);
+}
+
+.commission-key {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 13px;
+}
+
+.commission-key span::before,
+.commission-totals > div::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: var(--series);
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+.commission-totals > .series-received::before {
+    background: #81ead0;
+}
+
+@media (max-width: 720px) {
+    .commission-period {
+        grid-template-columns: 1fr auto;
+    }
+
+    .commission-track {
+        grid-row: 2;
+    }
+
+    .commission-track,
+    .commission-key {
+        grid-column: 1 / -1;
     }
 }

@@ -150,6 +150,8 @@ class ProductController
     {
         $this->requireAdmin();
         $model = new Commission($this->db);
+        $filters = Commission::filters($_GET);
+        $reportUrl = 'index.php?action=commissions&' . http_build_query($filters);
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->verifyCsrf();
             $id = filter_input(INPUT_POST, 'order_id', FILTER_VALIDATE_INT);
@@ -157,10 +159,10 @@ class ProductController
             $_SESSION['flash'] = $received
                 ? ['type' => 'success', 'text' => "Đã ghi nhận hoa hồng đơn #$id."]
                 : ['type' => 'error', 'text' => 'Đơn chưa đủ điều kiện hoặc đã ghi nhận hoa hồng.'];
-            $this->redirect('index.php?action=commissions');
+            $this->redirect($reportUrl);
         }
 
-        [$orders, $totals] = $model->report();
+        [$orders, $totals, $chart] = $model->report($filters);
         $labels = Order::statusLabels();
         $pageTitle = 'Hoa hồng liên kết';
         require __DIR__ . '/../views/orders/commissions.php';

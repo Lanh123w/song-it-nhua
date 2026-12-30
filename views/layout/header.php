@@ -52,7 +52,7 @@ function csrf(): string
     <link rel="stylesheet" href="assets/css/cups.css?v=4">
     <link rel="stylesheet" href="assets/css/desk.css?v=1">
     <link rel="stylesheet" href="assets/css/green.css?v=1">
-    <link rel="stylesheet" href="assets/css/commission.css?v=1">
+    <link rel="stylesheet" href="assets/css/commission.css?v=2">
 </head>
 <body>
     <div class="announcement">

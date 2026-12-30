@@ -4,6 +4,13 @@ document.addEventListener('page:mount', ({ detail }) => {
         target.open = true;
     }
 
+    const filters = document.querySelector('.commission-filters');
+    if (filters) {
+        filters.addEventListener('change', event => {
+            if (event.target.matches('select')) filters.requestSubmit();
+        }, { signal: detail.signal });
+    }
+
     const output = document.querySelector('[data-commission-preview]');
     if (!output) return;
 
